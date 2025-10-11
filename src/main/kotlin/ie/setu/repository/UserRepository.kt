@@ -1,8 +1,8 @@
-package ie.setu.domain.repository
+package ie.setu.model.repository
 
-import ie.setu.domain.User
+import ie.setu.model.User
 
-class UserDAO {
+class UserRepository {
 
     private val users = arrayListOf<User>(
         User(name = "Alice", email = "alice@wonderland.com", id = 0),

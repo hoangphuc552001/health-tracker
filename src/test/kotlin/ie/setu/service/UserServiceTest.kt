@@ -1,7 +1,6 @@
 package ie.setu.service
 
-import ie.setu.domain.User
-import ie.setu.domain.repository.UserDAO
+import ie.setu.model.User
 import ie.setu.exception.UserNotFoundException
 import org.junit.Test
 import org.junit.Assert.*

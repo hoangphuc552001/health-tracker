@@ -46,7 +46,7 @@ object HealthTrackerController {
             ValidationUtils.validateUserRequest(userRequest)
             
             logger.info("Creating new user: ${userRequest.name}")
-            val user = ie.setu.domain.User.fromRequestDto(userRequest)
+            val user = ie.setu.model.User.fromRequestDto(userRequest)
             val createdUser = userService.createUser(user)
             ctx.status(201).json(ApiResponseDto.success(
                 UserResponseDto.fromUser(createdUser), 
@@ -89,7 +89,7 @@ object HealthTrackerController {
             ValidationUtils.validateUserRequest(userRequest)
             
             logger.info("Updating user with id: $userId")
-            val user = ie.setu.domain.User.fromRequestDto(userRequest, userId)
+            val user = ie.setu.model.User.fromRequestDto(userRequest, userId)
             val updatedUser = userService.updateUser(userId, user)
             ctx.json(ApiResponseDto.success(
                 UserResponseDto.fromUser(updatedUser), 

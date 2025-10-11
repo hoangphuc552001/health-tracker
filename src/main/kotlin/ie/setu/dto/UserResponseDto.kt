@@ -1,6 +1,6 @@
 package ie.setu.dto
 
-import ie.setu.domain.User
+import ie.setu.model.User
 
 data class UserResponseDto(
     val id: Int,

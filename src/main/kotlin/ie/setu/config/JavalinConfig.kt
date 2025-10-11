@@ -23,13 +23,11 @@ class JavalinConfig {
                 }
             }
         }.apply {
-            // Register global exception handlers
             exception(UserNotFoundException::class.java, exceptionHandler.handleUserNotFoundException())
             exception(ValidationException::class.java, exceptionHandler.handleValidationException())
             exception(Exception::class.java, exceptionHandler.handleGenericException())
             
-            // Register error handlers
-            error(404) { ctx -> 
+            error(404) { ctx ->
                 ctx.status(404).json(mapOf(
                     "error" to "Not Found",
                     "message" to "The requested resource was not found",
