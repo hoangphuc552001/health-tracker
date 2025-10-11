@@ -13,7 +13,7 @@ class JavalinConfig {
     private val exceptionHandler = GlobalExceptionHandler()
     
     fun startJavalinService(): Javalin {
-        logger.info("Starting Javalin application on port 7001")
+        logger.info("Starting Javalin application on port ${EnvironmentConfig.APP_PORT}")
         
         val app = Javalin.create { config ->
             config.http.defaultContentType = "application/json"
@@ -44,7 +44,7 @@ class JavalinConfig {
                     "timestamp" to System.currentTimeMillis()
                 ))
             }
-        }.start(7001)
+        }.start(EnvironmentConfig.APP_PORT)
 
         registerRoutes(app)
         return app
