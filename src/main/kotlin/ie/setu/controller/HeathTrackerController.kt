@@ -1,60 +1,103 @@
-package ie.setu.controllers
+package ie.setu.controller
 
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.fasterxml.jackson.module.kotlin.readValue
-import ie.setu.domain.User
-import ie.setu.domain.repository.UserDAO
+import ie.setu.dto.ApiResponseDto
+import ie.setu.dto.UserRequestDto
+import ie.setu.dto.UserResponseDto
+import ie.setu.service.UserService
+import ie.setu.utils.ValidationUtils
 import io.javalin.http.Context
+import org.slf4j.LoggerFactory
 
 object HealthTrackerController {
 
-    private val userDao = UserDAO()
+    private val userService = UserService()
+    private val mapper = jacksonObjectMapper()
+    private val logger = LoggerFactory.getLogger(HealthTrackerController::class.java)
 
     fun getAllUsers(ctx: Context) {
-        ctx.json(userDao.getAll())
-    }
-
-    fun getUserByUserId(ctx: Context) {
-        val user = userDao.findById(ctx.pathParam("user-id").toInt())
-        if (user != null) {
-            ctx.json(user)
+        try {
+            logger.info("Getting all users")
+            val users = userService.getAllUsers()
+            val userDtos = users.map { UserResponseDto.fromUser(it) }
+            ctx.json(ApiResponseDto.success(userDtos, "Users retrieved successfully"))
+        } catch (e: Exception) {
+            logger.error("Error retrieving users: ${e.message}", e)
+            ctx.json(ApiResponseDto.error<List<UserResponseDto>>("Failed to retrieve users"))
         }
     }
 
-    fun addUser(ctx: Context) {
-        val mapper = jacksonObjectMapper()
-        val user = mapper.readValue<User>(ctx.body())
-        userDao.save(user)
-        ctx.json(user)
+    fun getUserById(ctx: Context) {
+        try {
+            val userId = ValidationUtils.validateUserId(ctx.pathParam("user-id"))
+            logger.info("Getting user by id: $userId")
+            val user = userService.getUserById(userId)
+            ctx.json(ApiResponseDto.success(UserResponseDto.fromUser(user), "User retrieved successfully"))
+        } catch (e: Exception) {
+            logger.error("Error retrieving user: ${e.message}", e)
+            throw e
+        }
     }
 
+    fun createUser(ctx: Context) {
+        try {
+            val userRequest = mapper.readValue<UserRequestDto>(ctx.body())
+            ValidationUtils.validateUserRequest(userRequest)
+            
+            logger.info("Creating new user: ${userRequest.name}")
+            val user = ie.setu.domain.User.fromRequestDto(userRequest)
+            val createdUser = userService.createUser(user)
+            ctx.status(201).json(ApiResponseDto.success(
+                UserResponseDto.fromUser(createdUser), 
+                "User created successfully"
+            ))
+        } catch (e: Exception) {
+            logger.error("Error creating user: ${e.message}", e)
+            throw e
+        }
+    }
 
     fun getUserByEmail(ctx: Context) {
-        val user = userDao.findByEmail(ctx.pathParam("email"))
-        if (user != null) {
-            ctx.json(user)
+        try {
+            val email = ctx.pathParam("email")
+            logger.info("Getting user by email: $email")
+            val user = userService.getUserByEmail(email)
+            ctx.json(ApiResponseDto.success(UserResponseDto.fromUser(user), "User retrieved successfully"))
+        } catch (e: Exception) {
+            logger.error("Error retrieving user by email: ${e.message}", e)
+            throw e
         }
     }
 
-    fun deleteUser(ctx: Context){
-        val userId = ctx.pathParam("user-id").toInt()
-        userDao.delete(userId)
-        ctx.json("User with id $userId deleted")
+    fun deleteUser(ctx: Context) {
+        try {
+            val userId = ValidationUtils.validateUserId(ctx.pathParam("user-id"))
+            logger.info("Deleting user with id: $userId")
+            userService.deleteUser(userId)
+            ctx.json(ApiResponseDto.success(null, "User deleted successfully"))
+        } catch (e: Exception) {
+            logger.error("Error deleting user: ${e.message}", e)
+            throw e
+        }
     }
 
     fun updateUser(ctx: Context) {
-        val userId = ctx.pathParam("user-id").toInt()
-        val mapper = jacksonObjectMapper()
-        val user = mapper.readValue<User>(ctx.body())
-
         try {
-            userDao.update(userId, user)
-            ctx.status(200).json(user)
-        } catch (e: NoSuchElementException) {
-            ctx.status(404).json(mapOf("error" to e.message))
+            val userId = ValidationUtils.validateUserId(ctx.pathParam("user-id"))
+            val userRequest = mapper.readValue<UserRequestDto>(ctx.body())
+            ValidationUtils.validateUserRequest(userRequest)
+            
+            logger.info("Updating user with id: $userId")
+            val user = ie.setu.domain.User.fromRequestDto(userRequest, userId)
+            val updatedUser = userService.updateUser(userId, user)
+            ctx.json(ApiResponseDto.success(
+                UserResponseDto.fromUser(updatedUser), 
+                "User updated successfully"
+            ))
         } catch (e: Exception) {
-            ctx.status(500).json(mapOf("error" to "Unexpected error: ${e.message}"))
+            logger.error("Error updating user: ${e.message}", e)
+            throw e
         }
     }
-
 }
