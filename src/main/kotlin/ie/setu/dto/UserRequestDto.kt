@@ -13,3 +13,4 @@ data class UserRequestDto(
     @field:Email(message = "Email must be valid")
     val email: String
 )
+

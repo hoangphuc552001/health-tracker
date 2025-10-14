@@ -6,3 +6,4 @@ A professional Kotlin backend application built with Javalin framework for healt
 ## 📄 License
 
 This project is licensed under the MIT License.
+

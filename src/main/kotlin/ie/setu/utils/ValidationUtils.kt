@@ -32,3 +32,4 @@ object ValidationUtils {
         return emailRegex.matches(email)
     }
 }
+
