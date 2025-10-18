@@ -17,6 +17,9 @@
         <junit.version>4.13.1</junit.version>
         <javalin.version>6.7.0</javalin.version>
         <slf4j.version>2.0.17</slf4j.version>
+        <exposed-version>0.61.0</exposed-version>
+        <postgresql.version>42.7.7</postgresql.version>
+
     </properties>
 
     <dependencies>
@@ -68,6 +71,28 @@
             <artifactId>dotenv-kotlin</artifactId>
             <version>6.4.1</version>
         </dependency>
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>${postgresql.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.jetbrains.exposed</groupId>
+            <artifactId>exposed-dao</artifactId>
+            <version>${exposed-version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.jetbrains.exposed</groupId>
+            <artifactId>exposed-core</artifactId>
+            <version>${exposed-version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.jetbrains.exposed</groupId>
+            <artifactId>exposed-jdbc</artifactId>
+            <version>${exposed-version}</version>
+        </dependency>
+
     </dependencies>
 
     <build>

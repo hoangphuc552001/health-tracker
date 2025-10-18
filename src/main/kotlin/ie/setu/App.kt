@@ -1,5 +1,6 @@
 package ie.setu
 
+import ie.setu.config.DBConfig
 import ie.setu.config.JavalinConfig
 import ie.setu.config.EnvironmentConfig
 import org.slf4j.LoggerFactory
@@ -12,7 +13,9 @@ fun main() {
     try {
         val app = JavalinConfig().startJavalinService()
         logger.info("Application started successfully on port ${EnvironmentConfig.APP_PORT}")
-        
+
+        val db = DBConfig().getDatabaseConnection()
+        logger.info("Database connection established successfully")
         Runtime.getRuntime().addShutdownHook(Thread {
             logger.info("Shutting down application...")
             app.stop()

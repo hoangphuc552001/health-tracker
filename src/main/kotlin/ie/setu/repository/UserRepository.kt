@@ -1,6 +1,10 @@
 package ie.setu.model.repository
 
 import ie.setu.model.User
+import ie.setu.model.Users
+import ie.setu.utils.mapToUser
+import org.jetbrains.exposed.sql.selectAll
+import org.jetbrains.exposed.sql.transactions.transaction
 
 class UserRepository {
 
@@ -12,7 +16,14 @@ class UserRepository {
     )
 
     fun getAll() : ArrayList<User>{
-        return users
+       val userList: ArrayList<User> = ArrayList()
+        transaction {
+                Users.selectAll().map {
+                userList.add(
+                    mapToUser(it)
+                ) }
+        }
+        return userList
     }
 
     fun findById(id: Int): User?{
