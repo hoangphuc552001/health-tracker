@@ -1,4 +1,4 @@
-package ie.setu.dto
+package ie.setu.dto.response
 
 import ie.setu.model.User
 

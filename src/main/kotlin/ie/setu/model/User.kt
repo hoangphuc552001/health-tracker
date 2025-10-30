@@ -1,6 +1,6 @@
 package ie.setu.model
 
-import ie.setu.dto.UserRequestDto
+import ie.setu.dto.request.UserRequestDto
 import java.time.LocalDateTime
 import org.jetbrains.exposed.sql.Table
 

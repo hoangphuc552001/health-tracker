@@ -5,6 +5,7 @@ import ie.setu.exception.GlobalExceptionHandler
 import ie.setu.exception.UserNotFoundException
 import ie.setu.exception.ValidationException
 import io.javalin.Javalin
+import io.javalin.http.HttpStatus
 import org.slf4j.LoggerFactory
 
 class JavalinConfig {
@@ -24,34 +25,22 @@ class JavalinConfig {
         exception(ValidationException::class.java, exceptionHandler.handleValidationException())
         exception(Exception::class.java, exceptionHandler.handleGenericException())
 
-        error(404) { ctx ->
-            ctx.status(404).json(
-                mapOf(
-                    "error" to "Not Found",
-                    "message" to "The requested resource was not found",
-                    "timestamp" to System.currentTimeMillis()
-                )
-            )
+        error(HttpStatus.NOT_FOUND) { ctx ->
+            ctx.status(HttpStatus.NOT_FOUND).json(errorBody("Not Found", "The requested resource was not found"))
+        }
+        error(HttpStatus.INTERNAL_SERVER_ERROR) { ctx ->
+            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).json(errorBody("Internal Server Error", "An unexpected error occurred"))
         }
 
-        error(500) { ctx ->
-            ctx.status(500).json(
-                mapOf(
-                    "error" to "Internal Server Error",
-                    "message" to "An unexpected error occurred",
-                    "timestamp" to System.currentTimeMillis()
-                )
-            )
-        }
     }
 
     private fun registerRoutes(app: Javalin) {
         app.get("/api/users", HealthTrackerController::getAllUsers)
-        app.get("/api/users/{user-id}", HealthTrackerController::getUserById)
+        app.get("/api/users/{userId}", HealthTrackerController::getUserById)
         app.post("/api/users", HealthTrackerController::createUser)
         app.get("/api/users/email/{email}", HealthTrackerController::getUserByEmail)
-        app.delete("/api/users/{user-id}", HealthTrackerController::deleteUser)
-        app.patch("/api/users/{user-id}", HealthTrackerController::updateUser)
+        app.delete("/api/users/{userId}", HealthTrackerController::deleteUser)
+        app.patch("/api/users/{userId}", HealthTrackerController::updateUser)
 
         app.get("/health") { ctx ->
             ctx.json(
@@ -63,12 +52,16 @@ class JavalinConfig {
         }
     }
 
+    private fun errorBody(error: String, message: String) = mapOf(
+        "error" to error,
+        "message" to message,
+        "timestamp" to System.currentTimeMillis()
+    )
+
     fun startJavalinService(): Javalin {
         logger.info("Starting Javalin application on port ${EnvironmentConfig.APP_PORT}")
-
-        app.start(EnvironmentConfig.APP_PORT)
-
         registerRoutes(app)
+        app.start(EnvironmentConfig.APP_PORT)
         return app
     }
 }

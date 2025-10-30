@@ -1,6 +1,6 @@
 package ie.setu.utils
 
-import ie.setu.dto.UserRequestDto
+import ie.setu.dto.request.UserRequestDto
 import ie.setu.exception.ValidationException
 
 object ValidationUtils {

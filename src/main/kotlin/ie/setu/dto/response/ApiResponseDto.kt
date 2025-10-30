@@ -1,4 +1,4 @@
-package ie.setu.dto
+package ie.setu.dto.response
 
 data class ApiResponseDto<T>(
     val success: Boolean,

@@ -2,9 +2,9 @@ package ie.setu.controller
 
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import com.fasterxml.jackson.module.kotlin.readValue
-import ie.setu.dto.ApiResponseDto
-import ie.setu.dto.UserRequestDto
-import ie.setu.dto.UserResponseDto
+import ie.setu.dto.response.ApiResponseDto
+import ie.setu.dto.request.UserRequestDto
+import ie.setu.dto.response.UserResponseDto
 import ie.setu.service.UserService
 import ie.setu.utils.ValidationUtils
 import io.javalin.http.Context
@@ -30,7 +30,7 @@ object HealthTrackerController {
 
     fun getUserById(ctx: Context) {
         try {
-            val userId = ValidationUtils.validateUserId(ctx.pathParam("user-id"))
+            val userId = ValidationUtils.validateUserId(ctx.pathParam("userId"))
             logger.info("Getting user by id: $userId")
             val user = userService.getUserById(userId)
             ctx.json(ApiResponseDto.success(UserResponseDto.fromUser(user), "User retrieved successfully"))
@@ -72,7 +72,7 @@ object HealthTrackerController {
 
     fun deleteUser(ctx: Context) {
         try {
-            val userId = ValidationUtils.validateUserId(ctx.pathParam("user-id"))
+            val userId = ValidationUtils.validateUserId(ctx.pathParam("userId"))
             logger.info("Deleting user with id: $userId")
             userService.deleteUser(userId)
             ctx.json(ApiResponseDto.success(null, "User deleted successfully"))
@@ -84,7 +84,7 @@ object HealthTrackerController {
 
     fun updateUser(ctx: Context) {
         try {
-            val userId = ValidationUtils.validateUserId(ctx.pathParam("user-id"))
+            val userId = ValidationUtils.validateUserId(ctx.pathParam("userId"))
             val userRequest = mapper.readValue<UserRequestDto>(ctx.body())
             ValidationUtils.validateUserRequest(userRequest)
             
