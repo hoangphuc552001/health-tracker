@@ -12,7 +12,7 @@ class JavalinConfig {
     private val logger = LoggerFactory.getLogger(JavalinConfig::class.java)
     private val exceptionHandler = GlobalExceptionHandler()
     
-    val app = Javalin.create { config ->
+    private val app = Javalin.create { config ->
         config.http.defaultContentType = "application/json"
         config.bundledPlugins.enableCors { cors ->
             cors.addRule { it ->
@@ -44,16 +44,6 @@ class JavalinConfig {
             )
         }
     }
-    
-
-    fun startJavalinService(): Javalin {
-        logger.info("Starting Javalin application on port ${EnvironmentConfig.APP_PORT}")
-
-        app.start(EnvironmentConfig.APP_PORT)
-
-        registerRoutes(app)
-        return app
-    }
 
     private fun registerRoutes(app: Javalin) {
         app.get("/api/users", HealthTrackerController::getAllUsers)
@@ -71,5 +61,14 @@ class JavalinConfig {
                 )
             )
         }
+    }
+
+    fun startJavalinService(): Javalin {
+        logger.info("Starting Javalin application on port ${EnvironmentConfig.APP_PORT}")
+
+        app.start(EnvironmentConfig.APP_PORT)
+
+        registerRoutes(app)
+        return app
     }
 }
