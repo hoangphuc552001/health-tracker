@@ -45,4 +45,4 @@ build/
 flyway.conf
 
 # .idea
-.idea/
+.idea
