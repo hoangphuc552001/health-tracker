@@ -10,19 +10,24 @@ fun main() {
     
     logger.info("Starting ${EnvironmentConfig.APP_NAME}")
 
+    val dbConfig = DBConfig()
+    
     try {
         val app = JavalinConfig().startJavalinService()
         logger.info("Application started successfully on port ${EnvironmentConfig.APP_PORT}")
 
-        val db = DBConfig().getDatabaseConnection()
+        val db = dbConfig.getDatabaseConnection()
         logger.info("Database connection established successfully")
+        
         Runtime.getRuntime().addShutdownHook(Thread {
             logger.info("Shutting down application...")
             app.stop()
+            dbConfig.closeConnectionPool()
         })
         
     } catch (e: Exception) {
         logger.error("Failed to start application", e)
+        dbConfig.closeConnectionPool()
         System.exit(1)
     }
 }
