@@ -40,3 +40,9 @@ build/
 # Environment files
 .env
 .env.*
+
+# Flyway file
+flyway.conf
+
+# .idea
+.idea/
