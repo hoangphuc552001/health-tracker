@@ -3,51 +3,62 @@ package ie.setu.model.repository
 import ie.setu.model.User
 import ie.setu.model.Users
 import ie.setu.utils.mapToUser
+import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
+import org.jetbrains.exposed.sql.deleteWhere
+import org.jetbrains.exposed.sql.insert
 import org.jetbrains.exposed.sql.selectAll
 import org.jetbrains.exposed.sql.transactions.transaction
+import org.jetbrains.exposed.sql.update
 
 class UserRepository {
 
-    private val users = arrayListOf<User>(
-        User(name = "Alice", email = "alice@wonderland.com", id = 0),
-        User(name = "Bob", email = "bob@cat.ie", id = 1),
-        User(name = "Mary", email = "mary@contrary.com", id = 2),
-        User(name = "Carol", email = "carol@singer.com", id = 3)
-    )
-
     fun getAll() : ArrayList<User>{
-       val userList: ArrayList<User> = ArrayList()
+        val users = ArrayList<User>()
         transaction {
-                Users.selectAll().map {
-                userList.add(
-                    mapToUser(it)
-                ) }
+            Users.selectAll().map {
+                users.add(mapToUser(it))
+            }
         }
-        return userList
+        return users
     }
 
     fun findById(id: Int): User?{
-        return users.find {it.id == id}
+        return transaction {
+            Users.selectAll().where { Users.id eq id }
+                .map{mapToUser(it)}
+                .firstOrNull()
+        }
     }
 
     fun save(user: User){
-        users.add(user)
+        transaction {
+            Users.insert {
+                it[name] = user.name
+                it[email] = user.email
+            }
+        }
     }
 
     fun findByEmail(email: String) :User?{
-        return users.find {it.email == email}
+        return transaction {
+            Users.selectAll().where { Users.email eq email }
+                .map{mapToUser(it)}
+                .firstOrNull()
+        }
     }
 
-    fun delete(id: Int){
-        users.removeIf {it.id == id}
+    fun delete(id: Int) {
+        return transaction {
+            Users.deleteWhere { Users.id eq id }
+        }
     }
 
     fun update(id: Int, user: User){
-        val index = users.indexOfFirst { it.id == id }
-        if (index != -1) {
-            users[index] = user.copy(id = id)
-        }else{
-            throw NoSuchElementException("User with id $id not found")
+        transaction {
+            Users.update({ Users.id eq id }) {
+                it[name] = user.name
+                it[email] = user.email
+            }
         }
     }
 }
