@@ -48,3 +48,5 @@ flyway.conf
 .idea
 
 .42c
+conf.yaml
+scanconf.json
