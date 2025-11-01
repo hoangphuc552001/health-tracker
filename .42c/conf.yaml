@@ -1,3 +1,0 @@
-apis:
-  healthtrackerapi.yaml:
-    alias: "health-tracker-api"
