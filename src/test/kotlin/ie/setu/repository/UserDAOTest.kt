@@ -5,7 +5,7 @@ import ie.setu.helpers.nonExistingEmail
 import ie.setu.helpers.users
 import ie.setu.model.User
 import ie.setu.model.Users
-import ie.setu.model.repository.UserRepository
+import ie.setu.model.repository.UserDAO
 import junit.framework.TestCase.assertEquals
 import org.jetbrains.exposed.sql.Database
 import org.jetbrains.exposed.sql.SchemaUtils
@@ -62,7 +62,7 @@ class UserDAOTest {
             transaction {
                 //Arrange - create and populate table with three users
                 SchemaUtils.create(Users)
-                val userDAO = UserRepository()
+                val userDAO = UserDAO()
                 userDAO.save(user1)
                 userDAO.save(user2)
                 userDAO.save(user3)
@@ -79,7 +79,7 @@ class UserDAOTest {
 
                 //Arrange - create and setup userDAO object
                 SchemaUtils.create(Users)
-                val userDAO = UserRepository()
+                val userDAO = UserDAO()
 
                 //Act & Assert
                 assertEquals(0, userDAO.getAll().size)
@@ -194,9 +194,9 @@ class UserDAOTest {
     }
 
 
-    internal fun populateUserTable(): UserRepository {
+    internal fun populateUserTable(): UserDAO {
         SchemaUtils.create(Users)
-        val userDAO = UserRepository()
+        val userDAO = UserDAO()
         userDAO.save(user1)
         userDAO.save(user2)
         userDAO.save(user3)

@@ -1,6 +1,6 @@
 package ie.setu.model.repository
 
-import ie.setu.model.User
+import ie.setu.domain.User
 import ie.setu.model.Users
 import ie.setu.utils.mapToUser
 import org.jetbrains.exposed.sql.SqlExpressionBuilder.eq
@@ -10,7 +10,7 @@ import org.jetbrains.exposed.sql.selectAll
 import org.jetbrains.exposed.sql.transactions.transaction
 import org.jetbrains.exposed.sql.update
 
-class UserRepository {
+class UserDAO {
 
     fun getAll() : ArrayList<User>{
         val users = ArrayList<User>()

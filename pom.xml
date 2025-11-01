@@ -32,6 +32,8 @@
         <jakarta.validation.version>3.0.2</jakarta.validation.version>
         <dotenv.kotlin.version>6.4.1</dotenv.kotlin.version>
         <kotlin.logging.version>7.0.0</kotlin.logging.version>
+        <joda.time.version>2.13.0</joda.time.version>
+        <jackson.joda.version>2.17.2</jackson.joda.version>
 
         <maven.assembly.plugin.version>3.3.0</maven.assembly.plugin.version>
         <openshift-maven-plugin.version>1.18.1</openshift-maven-plugin.version>
@@ -121,6 +123,25 @@
             <groupId>org.jetbrains.exposed</groupId>
             <artifactId>exposed-jdbc</artifactId>
             <version>${exposed-version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.jetbrains.exposed</groupId>
+            <artifactId>exposed-jodatime</artifactId>
+            <version>${exposed-version}</version>
+        </dependency>
+
+        <!-- Joda Time -->
+        <dependency>
+            <groupId>joda-time</groupId>
+            <artifactId>joda-time</artifactId>
+            <version>${joda.time.version}</version>
+        </dependency>
+
+        <!-- Jackson Joda Module -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-joda</artifactId>
+            <version>${jackson.joda.version}</version>
         </dependency>
 
         <!-- OpenShift -->

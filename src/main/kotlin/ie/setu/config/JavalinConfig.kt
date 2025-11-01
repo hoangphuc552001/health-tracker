@@ -36,8 +36,8 @@ class JavalinConfig {
 
     private fun registerRoutes(app: Javalin) {
         app.get("/api/users", HealthTrackerController::getAllUsers)
-        app.get("/api/users/{userId}", HealthTrackerController::getUserById)
-        app.post("/api/users", HealthTrackerController::createUser)
+        app.get("/api/users/{userId}", HealthTrackerController::getUserByUserId)
+        app.post("/api/users", HealthTrackerController::addUser)
         app.get("/api/users/email/{email}", HealthTrackerController::getUserByEmail)
         app.delete("/api/users/{userId}", HealthTrackerController::deleteUser)
         app.patch("/api/users/{userId}", HealthTrackerController::updateUser)
