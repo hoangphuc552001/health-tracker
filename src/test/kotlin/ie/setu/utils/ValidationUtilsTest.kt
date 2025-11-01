@@ -63,4 +63,3 @@ class ValidationUtilsTest {
         ValidationUtils.validateUserId("")
     }
 }
-

@@ -40,3 +40,13 @@ build/
 # Environment files
 .env
 .env.*
+
+# Flyway file
+flyway.conf
+
+# .idea
+.idea
+
+.42c
+conf.yaml
+scanconf.json
