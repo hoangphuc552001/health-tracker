@@ -7,9 +7,7 @@ import org.jetbrains.exposed.sql.Table
 data class User(
     val id: Int = 0,
     val name: String,
-    val email: String,
-    val createdAt: LocalDateTime = LocalDateTime.now(),
-    val updatedAt: LocalDateTime = LocalDateTime.now()
+    val email: String
 ) {
     companion object {
         fun fromRequestDto(dto: UserRequestDto, id: Int = 0): User {
