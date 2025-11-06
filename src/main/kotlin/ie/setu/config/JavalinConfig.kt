@@ -4,16 +4,19 @@ import ie.setu.controller.HealthTrackerController
 import ie.setu.exception.GlobalExceptionHandler
 import ie.setu.exception.UserNotFoundException
 import ie.setu.exception.ValidationException
+import ie.setu.utils.jsonObjectMapper
 import io.javalin.Javalin
 import io.javalin.http.HttpStatus
+import io.javalin.json.JavalinJackson
 import org.slf4j.LoggerFactory
 
 class JavalinConfig {
 
     private val logger = LoggerFactory.getLogger(JavalinConfig::class.java)
     private val exceptionHandler = GlobalExceptionHandler()
-    
+
     private val app = Javalin.create { config ->
+        config.jsonMapper(JavalinJackson(jsonObjectMapper()))
         config.http.defaultContentType = "application/json"
         config.bundledPlugins.enableCors { cors ->
             cors.addRule { it ->
@@ -29,18 +32,24 @@ class JavalinConfig {
             ctx.status(HttpStatus.NOT_FOUND).json(errorBody("Not Found", "The requested resource was not found"))
         }
         error(HttpStatus.INTERNAL_SERVER_ERROR) { ctx ->
-            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR).json(errorBody("Internal Server Error", "An unexpected error occurred"))
+            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .json(errorBody("Internal Server Error", "An unexpected error occurred"))
         }
 
     }
 
     private fun registerRoutes(app: Javalin) {
         app.get("/api/users", HealthTrackerController::getAllUsers)
-        app.get("/api/users/{userId}", HealthTrackerController::getUserById)
-        app.post("/api/users", HealthTrackerController::createUser)
+        app.get("/api/users/{userId}", HealthTrackerController::getUserByUserId)
+        app.post("/api/users", HealthTrackerController::addUser)
         app.get("/api/users/email/{email}", HealthTrackerController::getUserByEmail)
         app.delete("/api/users/{userId}", HealthTrackerController::deleteUser)
         app.patch("/api/users/{userId}", HealthTrackerController::updateUser)
+
+        app.get("/api/activities", HealthTrackerController::getAllActivities)
+        app.post("/api/activities", HealthTrackerController::addActivity)
+        app.get("/api/users/{user-id}/activities", HealthTrackerController::getActivitiesByUserId)
+
 
         app.get("/health") { ctx ->
             ctx.json(
