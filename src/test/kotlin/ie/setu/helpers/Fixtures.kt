@@ -1,6 +1,7 @@
 package ie.setu.helpers
 
-import ie.setu.model.User
+import ie.setu.domain.User
+
 
 val nonExistingEmail = "112233445566778testUser@xxxxx.xx"
 val validName = "Test User 1"

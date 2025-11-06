@@ -1,9 +1,9 @@
 package ie.setu.repository
 
 
+import ie.setu.domain.User
 import ie.setu.helpers.nonExistingEmail
 import ie.setu.helpers.users
-import ie.setu.model.User
 import ie.setu.model.Users
 import ie.setu.model.repository.UserDAO
 import junit.framework.TestCase.assertEquals

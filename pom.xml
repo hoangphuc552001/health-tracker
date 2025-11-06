@@ -38,6 +38,9 @@
         <maven.assembly.plugin.version>3.3.0</maven.assembly.plugin.version>
         <openshift-maven-plugin.version>1.18.1</openshift-maven-plugin.version>
         <maven.surefire.plugin.version>3.5.4</maven.surefire.plugin.version>
+
+        <jackson.version>2.20.0</jackson.version>
+        <exposed.version>0.61.0</exposed.version>
     </properties>
 
     <dependencies>
@@ -171,6 +174,24 @@
             <artifactId>h2</artifactId>
             <version>${h2database.version}</version>
             <scope>test</scope>
+        </dependency>
+
+        <!-- json dependency for serialising joda date time -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-joda</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
+        <!-- bringing in exposed jodatime data type  -->
+        <dependency>
+            <groupId>org.jetbrains.exposed</groupId>
+            <artifactId>exposed-jodatime</artifactId>
+            <version>${exposed.version}</version>
         </dependency>
 
     </dependencies>
