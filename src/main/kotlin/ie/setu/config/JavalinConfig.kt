@@ -29,7 +29,7 @@ class JavalinConfig {
             }
         }
         config.router.apiBuilder {
-            path("/api") {
+            path("/api/v1") {
                 path("/users") {
                     get(UserController::getAllUsers)
                     post(UserController::addUser)
@@ -93,15 +93,6 @@ class JavalinConfig {
         exception(ActivityNotFoundException::class.java, exceptionHandler.handleActivityNotFoundException())
         exception(ValidationException::class.java, exceptionHandler.handleValidationException())
         exception(Exception::class.java, exceptionHandler.handleGenericException())
-
-        error(HttpStatus.NOT_FOUND) { ctx ->
-            ctx.status(HttpStatus.NOT_FOUND).json(errorBody("Not Found", "The requested resource was not found"))
-        }
-        error(HttpStatus.INTERNAL_SERVER_ERROR) { ctx ->
-            ctx.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .json(errorBody("Internal Server Error", "An unexpected error occurred"))
-        }
-
     }
 
 
