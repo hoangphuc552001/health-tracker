@@ -71,6 +71,7 @@ class JavalinConfig {
                 get("/index.html") { ctx ->
                     val htmlStream: InputStream? = javaClass.classLoader.getResourceAsStream("swagger/index.html")
                     if (htmlStream != null) {
+                        ctx.header("Access-Control-Allow-Origin", "*")
                         ctx.contentType(ContentType.HTML)
                         ctx.result(htmlStream.readBytes())
                     } else {
@@ -80,6 +81,9 @@ class JavalinConfig {
                 get("/healthtrackerapi.yaml") { ctx ->
                     val yamlStream: InputStream? = javaClass.classLoader.getResourceAsStream("healthtrackerapi.yaml")
                     if (yamlStream != null) {
+                        ctx.header("Access-Control-Allow-Origin", "*")
+                        ctx.header("Access-Control-Allow-Methods", "GET, OPTIONS")
+                        ctx.header("Access-Control-Allow-Headers", "Content-Type")
                         ctx.contentType("application/x-yaml")
                         ctx.result(yamlStream.readBytes())
                     } else {
