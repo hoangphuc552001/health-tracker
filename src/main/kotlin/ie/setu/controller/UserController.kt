@@ -1,6 +1,7 @@
 package ie.setu.controller
 
 import ie.setu.domain.User
+import ie.setu.dto.response.UserResponseDto
 import ie.setu.exception.UserNotFoundException
 import ie.setu.model.repository.UserDAO
 import ie.setu.utils.jsonToObject
@@ -11,7 +12,14 @@ object UserController {
     private val userDao = UserDAO()
 
     fun getAllUsers(ctx: Context) {
-        ctx.json(userDao.getAll())
+        val users = userDao.getAll()
+        if (users.isNotEmpty()) {
+            ctx.status(200)
+        }
+        else{
+            ctx.status(404)
+        }
+        ctx.json(users)
     }
 
     fun getUserByUserId(ctx: Context) {
@@ -24,11 +32,16 @@ object UserController {
     }
 
     fun addUser(ctx: Context) {
-        val user = jsonToObject<User>(ctx.body())
-        userDao.save(user)
-        ctx.json(user)
+        val user : User = jsonToObject(ctx.body())
+        val userId = userDao.save(user)
+        if (userId != null) {
+           val userResponse = UserResponseDto.fromUser(
+                user.copy(id = userId)
+            )
+            ctx.json(userResponse)
+            ctx.status(201)
+        }
     }
-
     fun getUserByEmail(ctx: Context) {
         val user = userDao.findByEmail(ctx.pathParam("email"))
         if (user != null) {
@@ -38,16 +51,20 @@ object UserController {
         }
     }
 
-    fun deleteUser(ctx: Context) {
-        userDao.delete(ctx.pathParam("user-id").toInt())
+
+    fun deleteUser(ctx: Context){
+        if (userDao.delete(ctx.pathParam("user-id").toInt()) != 0)
+            ctx.status(204)
+        else
+            ctx.status(404)
     }
 
-    fun updateUser(ctx: Context) {
-        val userUpdates = jsonToObject<User>(ctx.body())
-        userDao.update(
-            id = ctx.pathParam("user-id").toInt(),
-            user = userUpdates
-        )
+    fun updateUser(ctx: Context){
+        val foundUser : User = jsonToObject(ctx.body())
+        if ((userDao.update(id = ctx.pathParam("user-id").toInt(), user=foundUser)) != 0)
+            ctx.status(204)
+        else
+            ctx.status(404)
     }
 }
 
