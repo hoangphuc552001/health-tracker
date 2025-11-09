@@ -41,6 +41,9 @@
 
         <jackson.version>2.20.0</jackson.version>
         <exposed.version>0.61.0</exposed.version>
+
+        <konghq.version>4.5.1</konghq.version>
+        <unirest-object-mappers-gson.version>4.2.9</unirest-object-mappers-gson.version>
     </properties>
 
     <dependencies>
@@ -192,6 +195,22 @@
             <groupId>org.jetbrains.exposed</groupId>
             <artifactId>exposed-jodatime</artifactId>
             <version>${exposed.version}</version>
+        </dependency>
+
+        <!-- Unirest for Integration Testing -->
+        <dependency>
+            <groupId>com.konghq</groupId>
+            <artifactId>unirest-java-core</artifactId>
+            <version>${konghq.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Unirest Gson Object Mapper for JSON -->
+        <dependency>
+            <groupId>com.konghq</groupId>
+            <artifactId>unirest-object-mappers-gson</artifactId>
+            <version>${unirest-object-mappers-gson.version}</version>
+            <scope>test</scope>
         </dependency>
 
     </dependencies>

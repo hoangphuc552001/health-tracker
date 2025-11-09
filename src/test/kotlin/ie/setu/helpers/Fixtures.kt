@@ -2,6 +2,11 @@ package ie.setu.helpers
 
 import ie.setu.domain.Activity
 import ie.setu.domain.User
+import ie.setu.domain.repository.ActivityDAO
+import ie.setu.model.Activities
+import ie.setu.model.Users
+import ie.setu.model.repository.UserDAO
+import org.jetbrains.exposed.sql.SchemaUtils
 import org.joda.time.DateTime
 
 
@@ -22,4 +27,20 @@ val activities = arrayListOf<Activity>(
     Activity(id = 3, description = "Swimming", duration = 20.0, calories = 200, started = DateTime.parse("2024-01-03T09:00:00"), userId = 2),
     Activity(id = 4, description = "Walking", duration = 60.0, calories = 250, started = DateTime.parse("2024-01-04T16:00:00"), userId = 2)
 )
+fun populateUserTable(): UserDAO {
+    SchemaUtils.create(Users)
+    val userDAO = UserDAO()
+    userDAO.save(users[0])
+    userDAO.save(users[1])
+    userDAO.save(users[2])
+    return userDAO
+}
 
+fun populateActivityTable(): ActivityDAO {
+    SchemaUtils.create(Activities)
+    val activityDAO = ActivityDAO()
+    activityDAO.save(activities[0])
+    activityDAO.save(activities[1])
+    activityDAO.save(activities[2])
+    return activityDAO
+}

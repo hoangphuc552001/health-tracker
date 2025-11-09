@@ -3,6 +3,7 @@ package ie.setu.repository
 import ie.setu.domain.Activity
 import ie.setu.domain.repository.ActivityDAO
 import ie.setu.helpers.activities
+import ie.setu.helpers.populateActivityTable
 import ie.setu.helpers.users
 import ie.setu.model.Activities
 import ie.setu.model.Users
@@ -217,29 +218,5 @@ class ActivityDAOTest {
         }
     }
 
-
-    internal fun populateActivityTable(): ActivityDAO {
-        SchemaUtils.create(Users, Activities)
-        val user1 = users.get(0)
-        val user2 = users.get(1)
-        transaction {
-            Users.insert {
-                it[id] = user1.id
-                it[name] = user1.name
-                it[email] = user1.email
-            }
-            Users.insert {
-                it[id] = user2.id
-                it[name] = user2.name
-                it[email] = user2.email
-            }
-        }
-        val activityDAO = ActivityDAO()
-        activityDAO.save(activity1)
-        activityDAO.save(activity2)
-        activityDAO.save(activity3)
-        activityDAO.save(activity4)
-        return activityDAO
-    }
 }
 

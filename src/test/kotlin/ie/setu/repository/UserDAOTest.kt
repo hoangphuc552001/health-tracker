@@ -3,6 +3,7 @@ package ie.setu.repository
 
 import ie.setu.domain.User
 import ie.setu.helpers.nonExistingEmail
+import ie.setu.helpers.populateUserTable
 import ie.setu.helpers.users
 import ie.setu.model.Users
 import ie.setu.model.repository.UserDAO
@@ -156,15 +157,5 @@ class UserDAOTest {
                 assertEquals(3, userDAO.getAll().size)
             }
         }
-    }
-
-
-    internal fun populateUserTable(): UserDAO {
-        SchemaUtils.create(Users)
-        val userDAO = UserDAO()
-        userDAO.save(user1)
-        userDAO.save(user2)
-        userDAO.save(user3)
-        return userDAO
     }
 }

@@ -3,88 +3,46 @@ package ie.setu.controller
 import com.fasterxml.jackson.databind.SerializationFeature
 import com.fasterxml.jackson.datatype.joda.JodaModule
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
 import ie.setu.domain.Activity
-import ie.setu.domain.User
 import ie.setu.domain.repository.ActivityDAO
+import ie.setu.exception.ActivityNotFoundException
+import ie.setu.exception.UserNotFoundException
 import ie.setu.model.repository.UserDAO
+import ie.setu.utils.jsonToObject
 import io.javalin.http.Context
+import org.apache.commons.lang3.Validate
 import kotlin.collections.isNotEmpty
-import kotlin.text.toInt
 
-object HealthTrackerController {
+object ActivityController {
 
-    private val userDao = UserDAO()
     private val activityDAO = ActivityDAO()
-
-    fun getAllUsers(ctx: Context) {
-        ctx.json(userDao.getAll())
-    }
-
-    fun getUserByUserId(ctx: Context) {
-        val user = userDao.findById(ctx.pathParam("user-id").toInt())
-        if (user != null) {
-            ctx.json(user)
-        }
-    }
-
-    fun addUser(ctx: Context) {
-        val mapper = jacksonObjectMapper()
-        val user = mapper.readValue<User>(ctx.body())
-        userDao.save(user)
-        ctx.json(user)
-    }
-
-    fun getUserByEmail(ctx: Context) {
-        val user = userDao.findByEmail(ctx.pathParam("email"))
-        if (user != null) {
-            ctx.json(user)
-        }
-    }
-
-    fun deleteUser(ctx: Context){
-        userDao.delete(ctx.pathParam("user-id").toInt())
-    }
-
-    fun updateUser(ctx: Context){
-        val mapper = jacksonObjectMapper()
-        val userUpdates = mapper.readValue<User>(ctx.body())
-        userDao.update(
-            id = ctx.pathParam("user-id").toInt(),
-            user=userUpdates)
-    }
-
-    //--------------------------------------------------------------
-    // ActivityDAO specifics
-    //-------------------------------------------------------------
+    private val userDao = UserDAO()
 
     fun getAllActivities(ctx: Context) {
-        //mapper handles the deserialization of Joda date into a String.
         val mapper = jacksonObjectMapper()
             .registerModule(JodaModule())
             .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
-        ctx.json(mapper.writeValueAsString( activityDAO.getAll() ))
+        ctx.json(mapper.writeValueAsString(activityDAO.getAll()))
     }
 
     fun getActivitiesByUserId(ctx: Context) {
         if (userDao.findById(ctx.pathParam("user-id").toInt()) != null) {
             val activities = activityDAO.findByUserId(ctx.pathParam("user-id").toInt())
             if (activities.isNotEmpty()) {
-                //mapper handles the deserialization of Joda date into a String.
                 val mapper = jacksonObjectMapper()
                     .registerModule(JodaModule())
                     .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
                 ctx.json(mapper.writeValueAsString(activities))
+            }else{
+                throw ActivityNotFoundException("No activities found for user with id ${ctx.pathParam("user-id")}")
             }
+        }else{
+            throw UserNotFoundException("User with id ${ctx.pathParam("user-id")} not found")
         }
     }
 
     fun addActivity(ctx: Context) {
-        //mapper handles the serialisation of Joda date into a String.
-        val mapper = jacksonObjectMapper()
-            .registerModule(JodaModule())
-            .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
-        val activity = mapper.readValue<Activity>(ctx.body())
+        val activity = jsonToObject<Activity>(ctx.body())
         activityDAO.save(activity)
         ctx.json(activity)
     }
@@ -96,6 +54,8 @@ object HealthTrackerController {
                 .registerModule(JodaModule())
                 .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
             ctx.json(mapper.writeValueAsString(activity))
+        }else{
+            throw ActivityNotFoundException("Activity with id ${ctx.pathParam("activity-id")} not found")
         }
     }
 
@@ -110,18 +70,17 @@ object HealthTrackerController {
     }
 
     fun updateActivity(ctx: Context) {
-        val mapper = jacksonObjectMapper()
-            .registerModule(JodaModule())
-            .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
-        val activityUpdates = mapper.readValue<Activity>(ctx.body())
+        val activityUpdates = jsonToObject<Activity>(ctx.body())
         activityDAO.update(
             id = ctx.pathParam("activity-id").toInt(),
             activity = activityUpdates
         )
         val updatedActivity = activityDAO.findByActivityId(ctx.pathParam("activity-id").toInt())
         if (updatedActivity != null) {
+            val mapper = jacksonObjectMapper()
+                .registerModule(JodaModule())
+                .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
             ctx.json(mapper.writeValueAsString(updatedActivity))
         }
     }
-
 }
