@@ -7,7 +7,7 @@ info:
     name: Le Hoang Phuc
     email: 20115747@setu.ie
 servers:
-  - url: http://localhost:7000
+  - url: http://health-tracker-rest-msc-agile-sem1-25-hle.apps.ocp-setu.waltoninstitute.ie
     description: Local dev
 
 tags:
