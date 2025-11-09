@@ -57,7 +57,6 @@ class JavalinConfig {
         app.delete("/api/activities/{activity-id}", ActivityController::deleteActivityById)
         app.patch("/api/activities/{activity-id}", ActivityController::updateActivity)
 
-
         app.get("/health") { ctx ->
             ctx.json(
                 mapOf(
