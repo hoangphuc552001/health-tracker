@@ -4,25 +4,22 @@ import ie.setu.domain.Activity
 import ie.setu.domain.repository.ActivityDAO
 import ie.setu.helpers.activities
 import ie.setu.helpers.populateActivityTable
-import ie.setu.helpers.users
+import ie.setu.helpers.populateUserTable
 import ie.setu.model.Activities
 import ie.setu.model.Users
 import junit.framework.TestCase.assertEquals
 import org.jetbrains.exposed.sql.Database
 import org.jetbrains.exposed.sql.SchemaUtils
-import org.jetbrains.exposed.sql.insert
 import org.jetbrains.exposed.sql.transactions.transaction
+import org.joda.time.DateTime
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 
-val activity1 = activities.get(0)
-val activity2 = activities.get(1)
-val activity3 = activities.get(2)
-val activity4 = activities.get(3)
-
 class ActivityDAOTest {
+
     companion object {
+        //Make a connection to a local, in memory H2 database.
         @BeforeAll
         @JvmStatic
         internal fun setupInMemoryDatabaseConnection() {
@@ -30,46 +27,66 @@ class ActivityDAOTest {
         }
     }
 
+    //retrieving some test data from Fixtures
+    private val activity1 = activities.get(0)
+    private val activity2 = activities.get(1)
+    private val activity3 = activities.get(2)
+
+
+    @Nested
+    inner class CreateActivities {
+
+        @Test
+        fun `multiple activities added to table can be retrieved successfully`() {
+            transaction {
+                //Arrange - create and populate tables with three users and three activities
+                populateUserTable()
+                val activityDAO = populateActivityTable()
+                //Act & Assert
+                assertEquals(3, activityDAO.getAll().size)
+                assertEquals(activity1, activityDAO.findByActivityId(activity1.id))
+                assertEquals(activity2, activityDAO.findByActivityId(activity2.id))
+                assertEquals(activity3, activityDAO.findByActivityId(activity3.id))
+            }
+        }
+    }
+
     @Nested
     inner class ReadActivities {
-        @Test
-        fun `getting all activities from a populated table returns all rows`() {
-            transaction {
-                val activityDAO = populateActivityTable()
 
-                assertEquals(4, activityDAO.getAll().size)
+        @Test
+        fun `getting all activites from a populated table returns all rows`() {
+            transaction {
+                populateUserTable()
+                val activityDAO = populateActivityTable()
+                assertEquals(3, activityDAO.getAll().size)
             }
         }
 
         @Test
-        fun `get activity by id that doesn't exist, results in no activity returned`() {
+        fun `get activity by user id that has no activities, results in no record returned`() {
             transaction {
+                populateUserTable()
                 val activityDAO = populateActivityTable()
-
-                assertEquals(null, activityDAO.findByActivityId(5))
+                assertEquals(0, activityDAO.findByUserId(3).size)
             }
         }
 
         @Test
-        fun `get activity by id that exists, results in a correct activity returned`() {
+        fun `get activity by user id that exists, results in a correct activitie(s) returned`() {
             transaction {
+                populateUserTable()
                 val activityDAO = populateActivityTable()
-                val allActivities = activityDAO.getAll()
-                val firstActivity = allActivities[0]
-
-                val foundActivity = activityDAO.findByActivityId(firstActivity.id)
-                assertEquals(firstActivity.id, foundActivity?.id)
-                assertEquals(firstActivity.description, foundActivity?.description)
-                assertEquals(firstActivity.duration, foundActivity?.duration)
-                assertEquals(firstActivity.calories, foundActivity?.calories)
-                assertEquals(firstActivity.userId, foundActivity?.userId)
+                assertEquals(activity1, activityDAO.findByUserId(1).get(0))
+                assertEquals(activity2, activityDAO.findByUserId(1).get(1))
+                assertEquals(activity3, activityDAO.findByUserId(2).get(0))
             }
         }
 
         @Test
         fun `get all activities over empty table returns none`() {
             transaction {
-                SchemaUtils.create(Users, Activities)
+                SchemaUtils.create(Activities)
                 val activityDAO = ActivityDAO()
 
                 assertEquals(0, activityDAO.getAll().size)
@@ -77,96 +94,21 @@ class ActivityDAOTest {
         }
 
         @Test
-        fun `get activities by user id that doesn't exist, results in empty list returned`() {
+        fun `get activity by activity id that has no records, results in no record returned`() {
             transaction {
+                populateUserTable()
                 val activityDAO = populateActivityTable()
-
-                assertEquals(0, activityDAO.findByUserId(99).size)
+                assertEquals(null, activityDAO.findByActivityId(4))
             }
         }
 
         @Test
-        fun `get activities by user id that exists, results in correct activities returned`() {
+        fun `get activity by activity id that exists, results in a correct activity returned`() {
             transaction {
+                populateUserTable()
                 val activityDAO = populateActivityTable()
-
-                val user1Activities = activityDAO.findByUserId(1)
-                assertEquals(2, user1Activities.size)
-                assertEquals(activity1.description, user1Activities[0].description)
-                assertEquals(activity2.description, user1Activities[1].description)
-                assertEquals(activity1.userId, user1Activities[0].userId)
-                assertEquals(activity2.userId, user1Activities[1].userId)
-            }
-        }
-    }
-
-    @Nested
-    inner class CreateActivities {
-        @Test
-        fun `multiple activities added to table can be retrieved successfully`() {
-            transaction {
-                val activityDAO = populateActivityTable()
-
-                val allActivities = activityDAO.getAll()
-                assertEquals(4, allActivities.size)
-                allActivities.forEach { activity ->
-                    val found = activityDAO.findByActivityId(activity.id)
-                    assertEquals(activity.id, found?.id)
-                    assertEquals(activity.description, found?.description)
-                }
-            }
-        }
-    }
-
-    @Nested
-    inner class DeleteActivities {
-        @Test
-        fun `deleting a non-existent activity in table results in no deletion`() {
-            transaction {
-                val activityDAO = populateActivityTable()
-
-                assertEquals(4, activityDAO.getAll().size)
-                activityDAO.delete(99)
-                assertEquals(4, activityDAO.getAll().size)
-            }
-        }
-
-        @Test
-        fun `deleting an existing activity in table results in record being deleted`() {
-            transaction {
-                val activityDAO = populateActivityTable()
-                val allActivities = activityDAO.getAll()
-                val activityToDelete = allActivities.last()
-
-                assertEquals(4, activityDAO.getAll().size)
-                activityDAO.delete(activityToDelete.id)
-                assertEquals(3, activityDAO.getAll().size)
-                assertEquals(null, activityDAO.findByActivityId(activityToDelete.id))
-            }
-        }
-
-        @Test
-        fun `deleting all activities by user id that doesn't exist results in no deletion`() {
-            transaction {
-                val activityDAO = populateActivityTable()
-
-                assertEquals(4, activityDAO.getAll().size)
-                activityDAO.deleteByUserId(99)
-                assertEquals(4, activityDAO.getAll().size)
-            }
-        }
-
-        @Test
-        fun `deleting all activities by user id that exists results in all user activities being deleted`() {
-            transaction {
-                val activityDAO = populateActivityTable()
-
-                assertEquals(4, activityDAO.getAll().size)
-                assertEquals(2, activityDAO.findByUserId(1).size)
-                activityDAO.deleteByUserId(1)
-                assertEquals(2, activityDAO.getAll().size)
-                assertEquals(0, activityDAO.findByUserId(1).size)
-                assertEquals(2, activityDAO.findByUserId(2).size)
+                assertEquals(activity1, activityDAO.findByActivityId(1))
+                assertEquals(activity3, activityDAO.findByActivityId(3))
             }
         }
     }
@@ -177,46 +119,81 @@ class ActivityDAOTest {
         @Test
         fun `updating existing activity in table results in successful update`() {
             transaction {
+                populateUserTable()
                 val activityDAO = populateActivityTable()
-                val allActivities = activityDAO.getAll()
-                val activityToUpdate = allActivities.first()
 
-                val activityUpdated = Activity(
-                    id = activityToUpdate.id,
-                    description = "Updated Running",
-                    duration = 35.0,
-                    calories = 350,
-                    started = activityToUpdate.started,
-                    userId = activityToUpdate.userId
-                )
-                activityDAO.update(activityToUpdate.id, activityUpdated)
-                val updatedActivity = activityDAO.findByActivityId(activityToUpdate.id)
-                assertEquals(activityUpdated.description, updatedActivity?.description)
-                assertEquals(activityUpdated.duration, updatedActivity?.duration)
-                assertEquals(activityUpdated.calories, updatedActivity?.calories)
+                val activity3updated = Activity(id = 3, description = "Cardio", duration = 42.0,
+                    calories = 220, started = "2025-11-11T11:00:00".let { DateTime.parse(it) }, userId = 2)
+                activityDAO.updateByActivityId(activity3updated.id, activity3updated)
+                assertEquals(activity3updated, activityDAO.findByActivityId(3))
             }
         }
 
         @Test
-        fun `updating non-existent activity in table results in no updates`() {
+        fun `updating non-existant activity in table results in no updates`() {
             transaction {
-
+                populateUserTable()
                 val activityDAO = populateActivityTable()
 
-                val activity5Updated = Activity(
-                    id = 99,
-                    description = "New Activity",
-                    duration = 25.0,
-                    calories = 250,
-                    started = activity1.started,
-                    userId = 1
-                )
-                activityDAO.update(99, activity5Updated)
-                assertEquals(null, activityDAO.findByActivityId(99))
-                assertEquals(4, activityDAO.getAll().size)
+                val activity4updated = Activity(id = 4, description = "Cardio", duration = 42.0,
+                    calories = 220, started = "2025-11-11T11:00:00".let { DateTime.parse(it) }, userId = 2)
+                activityDAO.updateByActivityId(4, activity4updated)
+                assertEquals(null, activityDAO.findByActivityId(4))
+                assertEquals(3, activityDAO.getAll().size)
             }
         }
     }
 
-}
+    @Nested
+    inner class DeleteActivities {
 
+        @Test
+        fun `deleting a non-existant activity (by id) in table results in no deletion`() {
+            transaction {
+                populateUserTable()
+                val activityDAO = populateActivityTable()
+
+                assertEquals(3, activityDAO.getAll().size)
+                activityDAO.deleteByActivityId(4)
+                assertEquals(3, activityDAO.getAll().size)
+            }
+        }
+
+        @Test
+        fun `deleting an existing activity (by id) in table results in record being deleted`() {
+            transaction {
+                populateUserTable()
+                val activityDAO = populateActivityTable()
+
+                assertEquals(3, activityDAO.getAll().size)
+                activityDAO.deleteByActivityId(activity3.id)
+                assertEquals(2, activityDAO.getAll().size)
+            }
+        }
+
+
+        @Test
+        fun `deleting activities when none exist for user id results in no deletion`() {
+            transaction {
+                populateUserTable()
+                val activityDAO = populateActivityTable()
+
+                assertEquals(3, activityDAO.getAll().size)
+                activityDAO.deleteByUserId(3)
+                assertEquals(3, activityDAO.getAll().size)
+            }
+        }
+
+        @Test
+        fun `deleting activities when 1 or more exist for user id results in deletion`() {
+            transaction {
+                populateUserTable()
+                val activityDAO = populateActivityTable()
+
+                assertEquals(3, activityDAO.getAll().size)
+                activityDAO.deleteByUserId(1)
+                assertEquals(1, activityDAO.getAll().size)
+            }
+        }
+    }
+}

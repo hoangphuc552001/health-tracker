@@ -1,8 +1,5 @@
 package ie.setu.controller
 
-import com.fasterxml.jackson.databind.SerializationFeature
-import com.fasterxml.jackson.datatype.joda.JodaModule
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import ie.setu.domain.Activity
 import ie.setu.domain.repository.ActivityDAO
 import ie.setu.exception.ActivityNotFoundException
@@ -10,8 +7,6 @@ import ie.setu.exception.UserNotFoundException
 import ie.setu.model.repository.UserDAO
 import ie.setu.utils.jsonToObject
 import io.javalin.http.Context
-import org.apache.commons.lang3.Validate
-import kotlin.collections.isNotEmpty
 
 object ActivityController {
 
@@ -19,68 +14,80 @@ object ActivityController {
     private val userDao = UserDAO()
 
     fun getAllActivities(ctx: Context) {
-        val mapper = jacksonObjectMapper()
-            .registerModule(JodaModule())
-            .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
-        ctx.json(mapper.writeValueAsString(activityDAO.getAll()))
+        val activities = activityDAO.getAll()
+        if (activities.isNotEmpty()) {
+            ctx.status(200)
+        } else {
+            throw ActivityNotFoundException("No activities found")
+        }
+        ctx.json(activities)
     }
 
     fun getActivitiesByUserId(ctx: Context) {
-        if (userDao.findById(ctx.pathParam("user-id").toInt()) != null) {
+        val user = userDao.findById(ctx.pathParam("user-id").toInt())
+        if (user != null) {
             val activities = activityDAO.findByUserId(ctx.pathParam("user-id").toInt())
             if (activities.isNotEmpty()) {
-                val mapper = jacksonObjectMapper()
-                    .registerModule(JodaModule())
-                    .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
-                ctx.json(mapper.writeValueAsString(activities))
-            }else{
+                ctx.json(activities)
+            } else {
                 throw ActivityNotFoundException("No activities found for user with id ${ctx.pathParam("user-id")}")
             }
-        }else{
+        } else {
             throw UserNotFoundException("User with id ${ctx.pathParam("user-id")} not found")
         }
     }
 
     fun addActivity(ctx: Context) {
         val activity = jsonToObject<Activity>(ctx.body())
-        activityDAO.save(activity)
-        ctx.json(activity)
+        val activityId = activityDAO.save(activity)
+        if (activityId != null) {
+            val savedActivity = activity.copy(id = activityId)
+            ctx.status(201)
+            ctx.json(savedActivity)
+        }
     }
 
     fun getActivityById(ctx: Context) {
         val activity = activityDAO.findByActivityId(ctx.pathParam("activity-id").toInt())
         if (activity != null) {
-            val mapper = jacksonObjectMapper()
-                .registerModule(JodaModule())
-                .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
-            ctx.json(mapper.writeValueAsString(activity))
-        }else{
+            ctx.json(activity)
+        } else {
             throw ActivityNotFoundException("Activity with id ${ctx.pathParam("activity-id")} not found")
         }
     }
 
     fun deleteAllActivitiesByUserId(ctx: Context) {
-        activityDAO.deleteByUserId(ctx.pathParam("user-id").toInt())
-        ctx.status(204)
+        val deletedCount = activityDAO.deleteByUserId(ctx.pathParam("user-id").toInt())
+        if (deletedCount > 0) {
+            ctx.status(204)
+        } else {
+            throw ActivityNotFoundException("No activities found")
+        }
     }
 
     fun deleteActivityById(ctx: Context) {
-        activityDAO.delete(ctx.pathParam("activity-id").toInt())
-        ctx.status(204)
+        val deletedCount = activityDAO.deleteByActivityId(ctx.pathParam("activity-id").toInt())
+        if (deletedCount > 0) {
+            ctx.status(204)
+        } else {
+            throw ActivityNotFoundException("No activities found")
+        }
     }
 
     fun updateActivity(ctx: Context) {
         val activityUpdates = jsonToObject<Activity>(ctx.body())
-        activityDAO.update(
+        val updatedCount = activityDAO.updateByActivityId(
             id = ctx.pathParam("activity-id").toInt(),
             activity = activityUpdates
         )
-        val updatedActivity = activityDAO.findByActivityId(ctx.pathParam("activity-id").toInt())
-        if (updatedActivity != null) {
-            val mapper = jacksonObjectMapper()
-                .registerModule(JodaModule())
-                .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
-            ctx.json(mapper.writeValueAsString(updatedActivity))
+        if (updatedCount > 0) {
+            val updatedActivity = activityDAO.findByActivityId(ctx.pathParam("activity-id").toInt())
+            if (updatedActivity != null) {
+                ctx.status(200)
+                ctx.json(updatedActivity)
+            }
+        } else {
+            throw ActivityNotFoundException("Activity with id ${ctx.pathParam("activity-id")} not found")
         }
     }
 }
