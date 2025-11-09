@@ -1,6 +1,7 @@
 package ie.setu.config
 
-import ie.setu.controller.HealthTrackerController
+import ie.setu.controller.UserController
+import ie.setu.controller.ActivityController
 import ie.setu.exception.GlobalExceptionHandler
 import ie.setu.exception.UserNotFoundException
 import ie.setu.exception.ValidationException
@@ -41,20 +42,20 @@ class JavalinConfig {
     }
 
     private fun registerRoutes(app: Javalin) {
-        app.get("/api/users", HealthTrackerController::getAllUsers)
-        app.get("/api/users/{userId}", HealthTrackerController::getUserByUserId)
-        app.post("/api/users", HealthTrackerController::addUser)
-        app.get("/api/users/email/{email}", HealthTrackerController::getUserByEmail)
-        app.delete("/api/users/{userId}", HealthTrackerController::deleteUser)
-        app.patch("/api/users/{userId}", HealthTrackerController::updateUser)
+        app.get("/api/users", UserController::getAllUsers)
+        app.get("/api/users/{userId}", UserController::getUserByUserId)
+        app.post("/api/users", UserController::addUser)
+        app.get("/api/users/email/{email}", UserController::getUserByEmail)
+        app.delete("/api/users/{userId}", UserController::deleteUser)
+        app.patch("/api/users/{userId}", UserController::updateUser)
 
-        app.get("/api/activities", HealthTrackerController::getAllActivities)
-        app.post("/api/activities", HealthTrackerController::addActivity)
-        app.get("/api/activities/{activity-id}", HealthTrackerController::getActivityById)
-        app.get("/api/users/{user-id}/activities", HealthTrackerController::getActivitiesByUserId)
-        app.delete("/api/users/{user-id}/activities", HealthTrackerController::deleteAllActivitiesByUserId)
-        app.delete("/api/activities/{activity-id}", HealthTrackerController::deleteActivityById)
-        app.patch("/api/activities/{activity-id}", HealthTrackerController::updateActivity)
+        app.get("/api/activities", ActivityController::getAllActivities)
+        app.post("/api/activities", ActivityController::addActivity)
+        app.get("/api/activities/{activity-id}", ActivityController::getActivityById)
+        app.get("/api/users/{user-id}/activities", ActivityController::getActivitiesByUserId)
+        app.delete("/api/users/{user-id}/activities", ActivityController::deleteAllActivitiesByUserId)
+        app.delete("/api/activities/{activity-id}", ActivityController::deleteActivityById)
+        app.patch("/api/activities/{activity-id}", ActivityController::updateActivity)
 
 
         app.get("/health") { ctx ->
