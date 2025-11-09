@@ -17,7 +17,7 @@ tags:
     description: Activity CRUD and lookup
 
 paths:
-  /api/users:
+  /api/v1/users:
     get:
       tags: [Users]
       summary: List users
@@ -91,7 +91,7 @@ paths:
         '500':
           $ref: '#/components/responses/ServerError'
 
-  /api/users/{user-id}:
+  /api/v1/users/{user-id}:
     get:
       tags: [Users]
       summary: Get user by ID
@@ -179,7 +179,7 @@ paths:
         '500':
           $ref: '#/components/responses/ServerError'
 
-  /api/users/email/{email}:
+  /api/v1/users/email/{email}:
     get:
       tags: [Users]
       summary: Get user by email
@@ -204,7 +204,7 @@ paths:
         '500':
           $ref: '#/components/responses/ServerError'
 
-  /api/activities:
+  /api/v1/activities:
     get:
       tags: [Activities]
       summary: List all activities
@@ -274,7 +274,7 @@ paths:
         '500':
           $ref: '#/components/responses/ServerError'
 
-  /api/activities/{activity-id}:
+  /api/v1/activities/{activity-id}:
     get:
       tags: [Activities]
       summary: Get activity by ID
@@ -359,7 +359,7 @@ paths:
         '500':
           $ref: '#/components/responses/ServerError'
 
-  /api/users/{user-id}/activities:
+  /api/v1/users/{user-id}/activities:
     get:
       tags: [Activities]
       summary: Get activities by user ID
