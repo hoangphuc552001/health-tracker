@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test
 
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-class HealthTrackerControllerTest {
+class UserControllerTest {
 
     private val app = ServerContainer.instance
     private val origin = "http://localhost:" + app.port()
@@ -238,3 +238,4 @@ class HealthTrackerControllerTest {
     }
 
 }
+
