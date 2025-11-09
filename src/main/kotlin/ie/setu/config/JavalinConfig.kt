@@ -6,9 +6,11 @@ import ie.setu.exception.UserNotFoundException
 import ie.setu.exception.ValidationException
 import ie.setu.utils.jsonObjectMapper
 import io.javalin.Javalin
+import io.javalin.http.ContentType
 import io.javalin.http.HttpStatus
 import io.javalin.json.JavalinJackson
 import org.slf4j.LoggerFactory
+import java.io.InputStream
 
 class JavalinConfig {
 
@@ -48,7 +50,11 @@ class JavalinConfig {
 
         app.get("/api/activities", HealthTrackerController::getAllActivities)
         app.post("/api/activities", HealthTrackerController::addActivity)
+        app.get("/api/activities/{activity-id}", HealthTrackerController::getActivityById)
         app.get("/api/users/{user-id}/activities", HealthTrackerController::getActivitiesByUserId)
+        app.delete("/api/users/{user-id}/activities", HealthTrackerController::deleteAllActivitiesByUserId)
+        app.delete("/api/activities/{activity-id}", HealthTrackerController::deleteActivityById)
+        app.patch("/api/activities/{activity-id}", HealthTrackerController::updateActivity)
 
 
         app.get("/health") { ctx ->
@@ -58,6 +64,30 @@ class JavalinConfig {
                     "timestamp" to System.currentTimeMillis()
                 )
             )
+        }
+
+        app.get("/swagger") { ctx ->
+            ctx.redirect("/swagger/index.html")
+        }
+
+        app.get("/swagger/index.html") { ctx ->
+            val htmlStream: InputStream? = javaClass.classLoader.getResourceAsStream("swagger/index.html")
+            if (htmlStream != null) {
+                ctx.contentType(ContentType.HTML)
+                ctx.result(htmlStream.readBytes())
+            } else {
+                ctx.status(HttpStatus.NOT_FOUND)
+            }
+        }
+
+        app.get("/swagger/healthtrackerapi.yaml") { ctx ->
+            val yamlStream: InputStream? = javaClass.classLoader.getResourceAsStream("healthtrackerapi.yaml")
+            if (yamlStream != null) {
+                ctx.contentType("application/x-yaml")
+                ctx.result(yamlStream.readBytes())
+            } else {
+                ctx.status(HttpStatus.NOT_FOUND)
+            }
         }
     }
 

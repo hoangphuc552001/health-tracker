@@ -89,7 +89,39 @@ object HealthTrackerController {
         ctx.json(activity)
     }
 
+    fun getActivityById(ctx: Context) {
+        val activity = activityDAO.findByActivityId(ctx.pathParam("activity-id").toInt())
+        if (activity != null) {
+            val mapper = jacksonObjectMapper()
+                .registerModule(JodaModule())
+                .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
+            ctx.json(mapper.writeValueAsString(activity))
+        }
+    }
 
+    fun deleteAllActivitiesByUserId(ctx: Context) {
+        activityDAO.deleteByUserId(ctx.pathParam("user-id").toInt())
+        ctx.status(204)
+    }
 
+    fun deleteActivityById(ctx: Context) {
+        activityDAO.delete(ctx.pathParam("activity-id").toInt())
+        ctx.status(204)
+    }
+
+    fun updateActivity(ctx: Context) {
+        val mapper = jacksonObjectMapper()
+            .registerModule(JodaModule())
+            .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false)
+        val activityUpdates = mapper.readValue<Activity>(ctx.body())
+        activityDAO.update(
+            id = ctx.pathParam("activity-id").toInt(),
+            activity = activityUpdates
+        )
+        val updatedActivity = activityDAO.findByActivityId(ctx.pathParam("activity-id").toInt())
+        if (updatedActivity != null) {
+            ctx.json(mapper.writeValueAsString(updatedActivity))
+        }
+    }
 
 }
