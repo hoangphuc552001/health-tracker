@@ -1,9 +1,9 @@
 package ie.setu.controller
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
-import com.fasterxml.jackson.module.kotlin.readValue
 import ie.setu.domain.User
+import ie.setu.exception.UserNotFoundException
 import ie.setu.model.repository.UserDAO
+import ie.setu.utils.jsonToObject
 import io.javalin.http.Context
 
 object UserController {
@@ -18,12 +18,13 @@ object UserController {
         val user = userDao.findById(ctx.pathParam("user-id").toInt())
         if (user != null) {
             ctx.json(user)
+        } else {
+            throw UserNotFoundException("User with id ${ctx.pathParam("user-id")} not found")
         }
     }
 
     fun addUser(ctx: Context) {
-        val mapper = jacksonObjectMapper()
-        val user = mapper.readValue<User>(ctx.body())
+        val user = jsonToObject<User>(ctx.body())
         userDao.save(user)
         ctx.json(user)
     }
@@ -32,6 +33,8 @@ object UserController {
         val user = userDao.findByEmail(ctx.pathParam("email"))
         if (user != null) {
             ctx.json(user)
+        }else{
+            throw UserNotFoundException("User with email ${ctx.pathParam("email")} not found")
         }
     }
 
@@ -40,8 +43,7 @@ object UserController {
     }
 
     fun updateUser(ctx: Context) {
-        val mapper = jacksonObjectMapper()
-        val userUpdates = mapper.readValue<User>(ctx.body())
+        val userUpdates = jsonToObject<User>(ctx.body())
         userDao.update(
             id = ctx.pathParam("user-id").toInt(),
             user = userUpdates

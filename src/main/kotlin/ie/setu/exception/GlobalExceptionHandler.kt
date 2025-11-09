@@ -18,6 +18,17 @@ class GlobalExceptionHandler {
             ))
         }
     }
+
+    fun handleActivityNotFoundException(): ExceptionHandler<ActivityNotFoundException> {
+        return ExceptionHandler { exception: ActivityNotFoundException, ctx: Context ->
+            logger.warn("Activity not found: ${exception.message}")
+            ctx.status(404).json(mapOf(
+                "error" to "Activity not found",
+                "message" to exception.message,
+                "timestamp" to System.currentTimeMillis()
+            ))
+        }
+    }
     
     fun handleValidationException(): ExceptionHandler<ValidationException> {
         return ExceptionHandler { exception: ValidationException, ctx: Context ->

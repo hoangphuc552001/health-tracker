@@ -2,6 +2,7 @@ package ie.setu.config
 
 import ie.setu.controller.UserController
 import ie.setu.controller.ActivityController
+import ie.setu.exception.ActivityNotFoundException
 import ie.setu.exception.GlobalExceptionHandler
 import ie.setu.exception.UserNotFoundException
 import ie.setu.exception.ValidationException
@@ -12,6 +13,7 @@ import io.javalin.http.HttpStatus
 import io.javalin.json.JavalinJackson
 import org.slf4j.LoggerFactory
 import java.io.InputStream
+import io.javalin.apibuilder.ApiBuilder.*
 
 class JavalinConfig {
 
@@ -26,8 +28,69 @@ class JavalinConfig {
                 it.anyHost()
             }
         }
+        config.router.apiBuilder {
+            path("/api") {
+                path("/users") {
+                    get(UserController::getAllUsers)
+                    post(UserController::addUser)
+                    get("/email/{email}", UserController::getUserByEmail)
+                    path("/{user-id}") {
+                        get(UserController::getUserByUserId)
+                        patch(UserController::updateUser)
+                        delete(UserController::deleteUser)
+                        path("/activities") {
+                            get(ActivityController::getActivitiesByUserId)
+                            delete(ActivityController::deleteAllActivitiesByUserId)
+                        }
+                    }
+                }
+                path("/activities") {
+                    get(ActivityController::getAllActivities)
+                    post(ActivityController::addActivity)
+                    path("/{activity-id}") {
+                        get(ActivityController::getActivityById)
+                        patch(ActivityController::updateActivity)
+                        delete(ActivityController::deleteActivityById)
+                    }
+                }
+            }
+            path("/health") {
+                get { ctx ->
+                    ctx.json(
+                        mapOf(
+                            "status" to "UP",
+                            "timestamp" to System.currentTimeMillis()
+                        )
+                    )
+                }
+            }
+            path("/swagger") {
+                get { ctx ->
+                    ctx.redirect("/swagger/index.html")
+                }
+                get("/index.html") { ctx ->
+                    val htmlStream: InputStream? = javaClass.classLoader.getResourceAsStream("swagger/index.html")
+                    if (htmlStream != null) {
+                        ctx.contentType(ContentType.HTML)
+                        ctx.result(htmlStream.readBytes())
+                    } else {
+                        ctx.status(HttpStatus.NOT_FOUND)
+                    }
+                }
+                get("/healthtrackerapi.yaml") { ctx ->
+                    val yamlStream: InputStream? = javaClass.classLoader.getResourceAsStream("healthtrackerapi.yaml")
+                    if (yamlStream != null) {
+                        ctx.contentType("application/x-yaml")
+                        ctx.result(yamlStream.readBytes())
+                    } else {
+                        ctx.status(HttpStatus.NOT_FOUND)
+                    }
+                }
+            }
+        }
     }.apply {
         exception(UserNotFoundException::class.java, exceptionHandler.handleUserNotFoundException())
+        exception(ActivityNotFoundException::class.java, exceptionHandler.handleActivityNotFoundException())
         exception(ValidationException::class.java, exceptionHandler.handleValidationException())
         exception(Exception::class.java, exceptionHandler.handleGenericException())
 
@@ -41,55 +104,6 @@ class JavalinConfig {
 
     }
 
-    private fun registerRoutes(app: Javalin) {
-        app.get("/api/users", UserController::getAllUsers)
-        app.get("/api/users/{userId}", UserController::getUserByUserId)
-        app.post("/api/users", UserController::addUser)
-        app.get("/api/users/email/{email}", UserController::getUserByEmail)
-        app.delete("/api/users/{userId}", UserController::deleteUser)
-        app.patch("/api/users/{userId}", UserController::updateUser)
-
-        app.get("/api/activities", ActivityController::getAllActivities)
-        app.post("/api/activities", ActivityController::addActivity)
-        app.get("/api/activities/{activity-id}", ActivityController::getActivityById)
-        app.get("/api/users/{user-id}/activities", ActivityController::getActivitiesByUserId)
-        app.delete("/api/users/{user-id}/activities", ActivityController::deleteAllActivitiesByUserId)
-        app.delete("/api/activities/{activity-id}", ActivityController::deleteActivityById)
-        app.patch("/api/activities/{activity-id}", ActivityController::updateActivity)
-
-        app.get("/health") { ctx ->
-            ctx.json(
-                mapOf(
-                    "status" to "UP",
-                    "timestamp" to System.currentTimeMillis()
-                )
-            )
-        }
-
-        app.get("/swagger") { ctx ->
-            ctx.redirect("/swagger/index.html")
-        }
-
-        app.get("/swagger/index.html") { ctx ->
-            val htmlStream: InputStream? = javaClass.classLoader.getResourceAsStream("swagger/index.html")
-            if (htmlStream != null) {
-                ctx.contentType(ContentType.HTML)
-                ctx.result(htmlStream.readBytes())
-            } else {
-                ctx.status(HttpStatus.NOT_FOUND)
-            }
-        }
-
-        app.get("/swagger/healthtrackerapi.yaml") { ctx ->
-            val yamlStream: InputStream? = javaClass.classLoader.getResourceAsStream("healthtrackerapi.yaml")
-            if (yamlStream != null) {
-                ctx.contentType("application/x-yaml")
-                ctx.result(yamlStream.readBytes())
-            } else {
-                ctx.status(HttpStatus.NOT_FOUND)
-            }
-        }
-    }
 
     private fun errorBody(error: String, message: String) = mapOf(
         "error" to error,
@@ -99,7 +113,6 @@ class JavalinConfig {
 
     fun startJavalinService(): Javalin {
         logger.info("Starting Javalin application on port ${EnvironmentConfig.APP_PORT}")
-        registerRoutes(app)
         app.start(EnvironmentConfig.APP_PORT)
         return app
     }
