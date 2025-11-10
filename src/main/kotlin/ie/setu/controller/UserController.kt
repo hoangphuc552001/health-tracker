@@ -17,7 +17,7 @@ object UserController {
             ctx.status(200)
         }
         else{
-            ctx.status(404)
+            throw UserNotFoundException("No users found")
         }
         ctx.json(users)
     }
@@ -56,7 +56,7 @@ object UserController {
         if (userDao.delete(ctx.pathParam("user-id").toInt()) != 0)
             ctx.status(204)
         else
-            ctx.status(404)
+            throw UserNotFoundException("No users found")
     }
 
     fun updateUser(ctx: Context){
@@ -64,7 +64,7 @@ object UserController {
         if ((userDao.update(id = ctx.pathParam("user-id").toInt(), user=foundUser)) != 0)
             ctx.status(204)
         else
-            ctx.status(404)
+            throw UserNotFoundException("No users found")
     }
 }
 

@@ -36,32 +36,32 @@ class ActivityDAO {
         }
     }
 
-    fun save(activity: Activity){
-        transaction {
+    fun save(activity: Activity): Int? {
+        return transaction {
             Activities.insert {
                 it[description] = activity.description
                 it[duration] = activity.duration
                 it[started] = activity.started
                 it[calories] = activity.calories
                 it[userId] = activity.userId
-            }
+            } get Activities.id
         }
     }
 
-    fun deleteByUserId(userId: Int) {
-        transaction {
+    fun deleteByUserId(userId: Int): Int {
+        return transaction {
             Activities.deleteWhere { Activities.userId eq userId }
         }
     }
 
-    fun delete(id: Int) {
-        transaction {
+    fun deleteByActivityId(id: Int): Int {
+        return transaction {
             Activities.deleteWhere { Activities.id eq id }
         }
     }
 
-    fun update(id: Int, activity: Activity) {
-        transaction {
+    fun updateByActivityId(id: Int, activity: Activity): Int {
+        return transaction {
             Activities.update({ Activities.id eq id }) {
                 it[description] = activity.description
                 it[duration] = activity.duration
