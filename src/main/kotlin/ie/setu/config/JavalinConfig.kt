@@ -14,6 +14,7 @@ import io.javalin.json.JavalinJackson
 import org.slf4j.LoggerFactory
 import java.io.InputStream
 import io.javalin.apibuilder.ApiBuilder.*
+import io.javalin.vue.VueComponent
 
 class JavalinConfig {
 
@@ -22,6 +23,8 @@ class JavalinConfig {
 
     private val app = Javalin.create { config ->
         config.jsonMapper(JavalinJackson(jsonObjectMapper()))
+        config.staticFiles.enableWebjars()
+        config.vue.vueInstanceNameInJs = "app"
         config.http.defaultContentType = "application/json"
         config.bundledPlugins.enableCors { cors ->
             cors.addRule { it ->
@@ -29,6 +32,9 @@ class JavalinConfig {
             }
         }
         config.router.apiBuilder {
+            path("/") {
+                get("/", VueComponent("<home-page></home-page>"))
+            }
             path("/api/v1") {
                 path("/users") {
                     get(UserController::getAllUsers)
