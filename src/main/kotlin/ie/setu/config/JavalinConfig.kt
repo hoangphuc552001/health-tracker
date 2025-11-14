@@ -16,6 +16,27 @@ import java.io.InputStream
 import io.javalin.apibuilder.ApiBuilder.*
 import io.javalin.vue.VueComponent
 
+/**
+ * Configuration class for the Javalin web framework.
+ * 
+ * This class sets up the Javalin application with:
+ * - JSON serialization using Jackson with custom object mapper
+ * - CORS configuration to allow cross-origin requests
+ * - REST API routes for users and activities
+ * - Exception handlers for custom exceptions
+ * - Health check endpoint
+ * - Swagger documentation endpoints
+ * 
+ * The API provides the following endpoints:
+ * - `/api/v1/users` - User management endpoints
+ * - `/api/v1/activities` - Activity management endpoints
+ * - `/health` - Health check endpoint
+ * - `/swagger` - API documentation endpoints
+ * 
+ * @property logger Logger instance for this configuration class
+ * @property exceptionHandler Global exception handler for the application
+ * @property app The configured Javalin application instance
+ */
 class JavalinConfig {
 
     private val logger = LoggerFactory.getLogger(JavalinConfig::class.java)
@@ -106,12 +127,27 @@ class JavalinConfig {
     }
 
 
+    /**
+     * Creates an error response body map.
+     * 
+     * @param error The error type or code
+     * @param message The error message
+     * @return A map containing error details with timestamp
+     */
     private fun errorBody(error: String, message: String) = mapOf(
         "error" to error,
         "message" to message,
         "timestamp" to System.currentTimeMillis()
     )
 
+    /**
+     * Starts the Javalin HTTP server on the configured port.
+     * 
+     * The server will be started on the port specified in [EnvironmentConfig.APP_PORT].
+     * All routes and exception handlers are configured before starting.
+     * 
+     * @return The started Javalin application instance
+     */
     fun startJavalinService(): Javalin {
         logger.info("Starting Javalin application on port ${EnvironmentConfig.APP_PORT}")
         app.start(EnvironmentConfig.APP_PORT)
