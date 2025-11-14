@@ -1,5 +1,14 @@
 package ie.setu.dto.response
 
+/**
+ * A generic API response DTO to standardize responses from the API.
+ *
+ * @param T The type of the data being returned in the response
+ * @property success Indicates whether the API operation was successful
+ * @property message A descriptive message about the API operation
+ * @property data The actual data being returned (if any)
+ * @property timestamp The time at which the response was generated
+ */
 data class ApiResponseDto<T>(
     val success: Boolean,
     val message: String,
