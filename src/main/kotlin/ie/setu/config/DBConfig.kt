@@ -6,12 +6,47 @@ import org.jetbrains.exposed.sql.Database
 import org.postgresql.util.PSQLException
 import org.slf4j.LoggerFactory
 
-
+/**
+ * Database configuration class for managing PostgreSQL database connections.
+ * 
+ * This class uses HikariCP connection pool for efficient database connection management.
+ * It provides methods to establish and close database connections with proper
+ * connection pooling configuration.
+ * 
+ * The connection pool settings are configured from environment variables:
+ * - Minimum pool size
+ * - Maximum pool size
+ * - Connection timeout
+ * - Idle timeout
+ * - Maximum lifetime
+ * 
+ * @property logger Logger instance for database operations
+ * @property dbConfig The Exposed Database instance
+ * @property dataSource The HikariCP data source for connection pooling
+ */
 class DBConfig {
     private val logger = LoggerFactory.getLogger(DBConfig::class.java)
     private lateinit var dbConfig: Database
     private lateinit var dataSource: HikariDataSource
 
+    /**
+     * Gets or creates a database connection using HikariCP connection pool.
+     * 
+     * If the connection is not already initialized, this method will:
+     * - Read database configuration from environment variables
+     * - Configure HikariCP connection pool with optimized settings
+     * - Establish connection to PostgreSQL database
+     * - Return the Exposed Database instance
+     * 
+     * The connection pool is configured with:
+     * - Prepared statement caching for better performance
+     * - Connection validation queries
+     * - Configurable pool sizes and timeouts
+     * 
+     * @return The Exposed Database instance for database operations
+     * @throws PSQLException if connection to PostgreSQL fails
+     * @throws Exception if database initialization fails
+     */
     fun getDatabaseConnection(): Database {
         if (!this::dbConfig.isInitialized) {
             val PGHost = EnvironmentConfig.DB_HOST
@@ -57,6 +92,14 @@ class DBConfig {
         return dbConfig
     }
     
+    /**
+     * Closes the HikariCP connection pool gracefully.
+     * 
+     * This method should be called during application shutdown to ensure
+     * all database connections are properly closed and resources are released.
+     * 
+     * If the data source is not initialized, this method does nothing.
+     */
     fun closeConnectionPool() {
         if (this::dataSource.isInitialized) {
             logger.info("Closing connection pool...")
