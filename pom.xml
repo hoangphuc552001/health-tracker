@@ -45,6 +45,8 @@
         <konghq.version>4.5.1</konghq.version>
         <unirest-object-mappers-gson.version>4.2.9</unirest-object-mappers-gson.version>
         <dokka.version>1.9.20</dokka.version>
+        <vue.version>3.5.12</vue.version>
+        <axios.version>1.7.7</axios.version>
     </properties>
 
     <dependencies>
@@ -214,6 +216,17 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- adding Vue -->
+        <dependency>
+            <groupId>org.webjars.npm</groupId>
+            <artifactId>vue</artifactId>
+            <version>${vue.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.webjars.npm</groupId>
+            <artifactId>axios</artifactId>
+            <version>${axios.version}</version>
+        </dependency>
     </dependencies>
 
     <profiles>
