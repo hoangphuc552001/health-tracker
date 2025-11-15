@@ -7,10 +7,31 @@ import ie.setu.model.repository.UserDAO
 import ie.setu.utils.jsonToObject
 import io.javalin.http.Context
 
+/**
+ * Controller object for handling user-related HTTP requests.
+ * 
+ * This controller provides REST API endpoints for user management operations:
+ * - GET `/api/v1/users` - Retrieve all users
+ * - GET `/api/v1/users/{user-id}` - Retrieve a user by ID
+ * - GET `/api/v1/users/email/{email}` - Retrieve a user by email
+ * - POST `/api/v1/users` - Create a new user
+ * - PATCH `/api/v1/users/{user-id}` - Update an existing user
+ * - DELETE `/api/v1/users/{user-id}` - Delete a user
+ * 
+ * All operations use the [UserDAO] for database interactions.
+ * 
+ * @property userDao Data access object for user operations
+ */
 object UserController {
 
     private val userDao = UserDAO()
 
+    /**
+     * Retrieves all users from the database.
+     * 
+     * @param ctx Javalin context containing the HTTP request and response
+     * @throws UserNotFoundException if no users are found in the database
+     */
     fun getAllUsers(ctx: Context) {
         val users = userDao.getAll()
         if (users.isNotEmpty()) {
@@ -22,6 +43,13 @@ object UserController {
         ctx.json(users)
     }
 
+    /**
+     * Retrieves a user by their unique ID.
+     * 
+     * @param ctx Javalin context containing the HTTP request and response
+     * The user ID should be provided as a path parameter: `{user-id}`
+     * @throws UserNotFoundException if the user with the specified ID is not found
+     */
     fun getUserByUserId(ctx: Context) {
         val user = userDao.findById(ctx.pathParam("user-id").toInt())
         if (user != null) {
@@ -31,6 +59,15 @@ object UserController {
         }
     }
 
+    /**
+     * Creates a new user in the database.
+     * 
+     * The user data should be provided in the request body as JSON.
+     * Returns the created user with the generated ID and HTTP status 201.
+     * 
+     * @param ctx Javalin context containing the HTTP request and response
+     * Expected request body format: JSON with `name` and `email` fields
+     */
     fun addUser(ctx: Context) {
         val user : User = jsonToObject(ctx.body())
         val userId = userDao.save(user)
@@ -42,6 +79,14 @@ object UserController {
             ctx.status(201)
         }
     }
+    
+    /**
+     * Retrieves a user by their email address.
+     * 
+     * @param ctx Javalin context containing the HTTP request and response
+     * The email should be provided as a path parameter: `{email}`
+     * @throws UserNotFoundException if the user with the specified email is not found
+     */
     fun getUserByEmail(ctx: Context) {
         val user = userDao.findByEmail(ctx.pathParam("email"))
         if (user != null) {
@@ -51,7 +96,14 @@ object UserController {
         }
     }
 
-
+    /**
+     * Deletes a user by their unique ID.
+     * 
+     * @param ctx Javalin context containing the HTTP request and response
+     * The user ID should be provided as a path parameter: `{user-id}`
+     * Returns HTTP status 204 (No Content) on successful deletion
+     * @throws UserNotFoundException if the user with the specified ID is not found
+     */
     fun deleteUser(ctx: Context){
         if (userDao.delete(ctx.pathParam("user-id").toInt()) != 0)
             ctx.status(204)
@@ -59,6 +111,17 @@ object UserController {
             throw UserNotFoundException("No users found")
     }
 
+    /**
+     * Updates an existing user by their unique ID.
+     * 
+     * The updated user data should be provided in the request body as JSON.
+     * Returns HTTP status 204 (No Content) on successful update.
+     * 
+     * @param ctx Javalin context containing the HTTP request and response
+     * The user ID should be provided as a path parameter: `{user-id}`
+     * Expected request body format: JSON with `name` and `email` fields
+     * @throws UserNotFoundException if the user with the specified ID is not found
+     */
     fun updateUser(ctx: Context){
         val foundUser : User = jsonToObject(ctx.body())
         if ((userDao.update(id = ctx.pathParam("user-id").toInt(), user=foundUser)) != 0)
