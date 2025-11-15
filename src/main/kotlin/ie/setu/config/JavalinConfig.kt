@@ -58,6 +58,8 @@ class JavalinConfig {
                 get("/users", VueComponent("<user-overview></user-overview>"))
                 get("/users/{user-id}", VueComponent("<user-profile></user-profile>"))
                 get("/users/{user-id}/activities", VueComponent("<user-activity-overview></user-activity-overview>"))
+                get("/activities", VueComponent("<activity-overview></activity-overview>"))
+                get("/activities/{activity-id}", VueComponent("<activity-detail></activity-detail>"))
             }
             path("/api/v1") {
                 path("/users") {
