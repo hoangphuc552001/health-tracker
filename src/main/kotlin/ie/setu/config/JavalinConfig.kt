@@ -2,6 +2,7 @@ package ie.setu.config
 
 import ie.setu.controller.UserController
 import ie.setu.controller.ActivityController
+import ie.setu.controller.AuthController
 import ie.setu.exception.ActivityNotFoundException
 import ie.setu.exception.GlobalExceptionHandler
 import ie.setu.exception.UserNotFoundException
@@ -62,6 +63,11 @@ class JavalinConfig {
                 get("/activities/{activity-id}", VueComponent("<activity-detail></activity-detail>"))
             }
             path("/api/v1") {
+                path("/auth") {
+                    post("/signup", AuthController::signup)
+                    post("/login", AuthController::login)
+                    post("/logout", AuthController::logout)
+                }
                 path("/users") {
                     get(UserController::getAllUsers)
                     post(UserController::addUser)

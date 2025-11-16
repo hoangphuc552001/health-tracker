@@ -15,8 +15,103 @@ tags:
     description: User CRUD and lookup
   - name: Activities
     description: Activity CRUD and lookup
+  - name: Auth
+    description: Authentication (signup, login, logout)
 
 paths:
+  /api/v1/auth/signup:
+    post:
+      tags: [Auth]
+      summary: Signup (create user and return JWT)
+      operationId: signup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthSignupRequest'
+            examples:
+              sample:
+                value:
+                  name: Joe Soap
+                  email: joe@soap.com
+                  password: secret123
+      responses:
+        '201':
+          description: Signup successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseAuthResponse'
+        '409':
+          description: Email already in use
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Login and obtain JWT
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthLoginRequest'
+            examples:
+              sample:
+                value:
+                  email: joe@soap.com
+                  password: secret123
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseAuthResponse'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseError'
+        '403':
+          description: User not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v1/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Logout (blacklist token)
+      operationId: logout
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseBoolean'
+        '400':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseError'
+        '500':
+          $ref: '#/components/responses/ServerError'
   /api/v1/users:
     get:
       tags: [Users]
@@ -413,6 +508,11 @@ paths:
           $ref: '#/components/responses/ServerError'
 
 components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   parameters:
     UserIdPath:
       in: path
@@ -478,6 +578,85 @@ components:
                 message: Unexpected error
 
   schemas:
+    ApiResponseBase:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Operation successful
+        timestamp:
+          type: integer
+          format: int64
+    ApiResponseError:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseBase'
+        - type: object
+          properties:
+            data:
+              nullable: true
+    ApiResponseAuthResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseBase'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/AuthResponse'
+    ApiResponseBoolean:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseBase'
+        - type: object
+          properties:
+            data:
+              type: boolean
+              example: true
+    AuthSignupRequest:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+          example: Joe Soap
+        email:
+          type: string
+          format: email
+          example: joe@soap.com
+        password:
+          type: string
+          format: password
+          example: secret123
+    AuthLoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: joe@soap.com
+        password:
+          type: string
+          format: password
+          example: secret123
+    AuthResponse:
+      type: object
+      required: [token, userId, name, email]
+      properties:
+        token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        userId:
+          type: integer
+          format: int64
+          example: 1
+        name:
+          type: string
+          example: Joe Soap
+        email:
+          type: string
+          format: email
+          example: joe@soap.com
     User:
       type: object
       required: [id, name, email]

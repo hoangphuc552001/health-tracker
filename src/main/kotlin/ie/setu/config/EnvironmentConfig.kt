@@ -43,6 +43,9 @@ object EnvironmentConfig {
     val DB_POOL_IDLE_TIMEOUT: Long = getLongValue("DB_POOL_IDLE_TIMEOUT", 600000L)
     val DB_POOL_MAX_LIFETIME: Long = getLongValue("DB_POOL_MAX_LIFETIME", 1800000L)
 
+    val JWT_SECRET: String = getStringValue("JWT_SECRET", "my-secret-key")
+    val JWT_EXPIRES_MS: Long = getLongValue("JWT_EXPIRES_MS", 3600000L)
+
     /**
      * Gets a string configuration value from environment or .env file.
      * 
