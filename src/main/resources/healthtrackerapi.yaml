@@ -43,6 +43,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiResponseAuthResponse'
+              examples:
+                success:
+                  summary: Successful signup response
+                  value:
+                    success: true
+                    message: Signup successful
+                    timestamp: 1700000000
+                    data:
+                      token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                      user:
+                        userId: 1
+                        name: Joe Soap
+                        email: joe@soap.com
         '409':
           description: Email already in use
           content:
@@ -75,6 +88,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiResponseAuthResponse'
+              examples:
+                success:
+                  summary: Successful login response
+                  value:
+                    success: true
+                    message: Login successful
+                    timestamp: 1700000000
+                    data:
+                      token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                      user:
+                        userId: 1
+                        name: Joe Soap
+                        email: joe@soap.com
         '401':
           description: Invalid credentials
           content:
