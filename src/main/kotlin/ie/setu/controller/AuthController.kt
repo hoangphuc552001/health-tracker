@@ -4,6 +4,7 @@ import ie.setu.dto.request.AuthLoginRequestDto
 import ie.setu.dto.request.AuthSignupRequestDto
 import ie.setu.dto.response.AuthResponseDto
 import ie.setu.dto.response.ApiResponseDto
+import ie.setu.dto.response.AuthUserResponseDto
 import ie.setu.model.repository.AuthUserDAO
 import ie.setu.utils.JwtUtils
 import ie.setu.utils.jsonToObject
@@ -66,14 +67,17 @@ object AuthController {
             ApiResponseDto.success(
                 AuthResponseDto(
                     token = token,
-                    userId = userId,
-                    name = req.name,
-                    email = req.email
+                    user = AuthUserResponseDto(
+                        userId = userId,
+                        name = req.name,
+                        email = req.email
+                    )
                 ),
                 "Signup successful"
             )
         )
     }
+
     /**
      * Handles user login requests.
      *
@@ -105,7 +109,19 @@ object AuthController {
         }
         authDao.updateLastLoginAt(user.id)
         val token = JwtUtils.generateToken(user.id, user.email)
-        ctx.json(ApiResponseDto.success(AuthResponseDto(token, user.id, user.name, user.email), "Login successful"))
+        ctx.json(
+            ApiResponseDto.success(
+                AuthResponseDto(
+                    token = token,
+                    user = AuthUserResponseDto(
+                        userId = user.id,
+                        name = user.name,
+                        email = user.email
+                    )
+                ),
+                "Login successful"
+            )
+        )
     }
 
     /**
