@@ -45,4 +45,4 @@ jobs:
     
     - name: Check deployment status
       run: |
-        oc rollout status deployment/fitness-tracker-frontend
+        oc rollout status deployment/fitness-tracker-vue
