@@ -41,7 +41,7 @@ jobs:
 
     - name: Build and deploy the app to OpenShift
       run: |
-        oc start-build fitness-tracker-frontend --from-dir=dist/ --follow
+        oc start-build fitness-tracker-vue --from-dir=dist/ --follow
     
     - name: Check deployment status
       run: |
