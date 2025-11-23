@@ -1,3 +1,5 @@
+import {API_BASE_URL} from "@/services/constants.js";
+
 export const authService = {
   async login(email, password) {
     try {
