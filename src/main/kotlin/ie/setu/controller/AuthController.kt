@@ -6,6 +6,7 @@ import ie.setu.dto.response.AuthResponseDto
 import ie.setu.dto.response.ApiResponseDto
 import ie.setu.dto.response.AuthUserResponseDto
 import ie.setu.model.repository.AuthUserDAO
+import ie.setu.repository.RunnerBodyMetricDAO
 import ie.setu.utils.JwtUtils
 import ie.setu.utils.jsonToObject
 import io.javalin.http.Context
@@ -23,6 +24,7 @@ import org.mindrot.jbcrypt.BCrypt
  */
 object AuthController {
     private val authDao = AuthUserDAO()
+    private val runnerMetricsDao = RunnerBodyMetricDAO()
 
     /**
      * Handles user signup requests.
@@ -60,6 +62,8 @@ object AuthController {
             ctx.json(ApiResponseDto.error<String>("Could not create user"))
             return
         }
+
+        runnerMetricsDao.create(userId)
 
         val token = JwtUtils.generateToken(userId, req.email)
         ctx.status(201)

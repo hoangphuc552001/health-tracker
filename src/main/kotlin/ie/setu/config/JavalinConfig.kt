@@ -77,6 +77,7 @@ class JavalinConfig {
                 path("/users") {
                     get(UserController::getAllUsers)
                     post(UserController::addUser)
+                    put(UserController::updateUser)
                     get("/email/{email}", UserController::getUserByEmail)
                     path("/{user-id}") {
                         get(UserController::getUserByUserId)

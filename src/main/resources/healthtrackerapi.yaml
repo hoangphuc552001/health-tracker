@@ -82,17 +82,26 @@ paths:
             example: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
       responses:
         '200':
-          description: Current user information
+          description: Current user information with runner metrics
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/User'
+                $ref: '#/components/schemas/UserWithMetrics'
               examples:
                 sample:
                   value:
                     id: 1
                     name: Joe Soap
                     email: joe@soap.com
+                    lastLoginAt: "2024-01-01T10:00:00"
+                    status: ACTIVE
+                    role: USER
+                    runnerMetrics:
+                      heightCm: 175.5
+                      weightKg: 70.0
+                      bodyFatPct: 15.5
+                      gender: Male
+                      dateOfBirth: "1990-01-01T00:00:00"
         '401':
           description: Unauthorized (missing or invalid token)
           content:
@@ -246,6 +255,40 @@ paths:
                   value:
                     code: 409
                     message: Email already in use
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      tags: [Users]
+      summary: Update current authenticated user (profile and runner metrics)
+      operationId: updateCurrentUser
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdate'
+            examples:
+              updateProfileAndMetrics:
+                value:
+                  name: "Updated Name"
+                  heightCm: 180.0
+                  weightKg: 75.0
+                  bodyFatPct: 18.0
+                  gender: "Male"
+                  dateOfBirth: "01-01-1990"
+      responses:
+        '204':
+          description: User and/or runner metrics updated successfully (no content)
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Unauthorized (missing or invalid token)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseError'
         '500':
           $ref: '#/components/responses/ServerError'
 
@@ -686,6 +729,62 @@ components:
           type: string
           format: email
           example: joe@soap.com
+    UserWithMetrics:
+      type: object
+      required: [id, name, email]
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        name:
+          type: string
+          example: Joe Soap
+        email:
+          type: string
+          format: email
+          example: joe@soap.com
+        lastLoginAt:
+          type: string
+          format: date-time
+          nullable: true
+          example: "2024-01-01T10:00:00"
+        status:
+          type: string
+          example: ACTIVE
+        role:
+          type: string
+          example: USER
+        runnerMetrics:
+          $ref: '#/components/schemas/RunnerMetrics'
+    RunnerMetrics:
+      type: object
+      nullable: true
+      properties:
+        heightCm:
+          type: number
+          format: double
+          nullable: true
+          example: 175.5
+        weightKg:
+          type: number
+          format: double
+          nullable: true
+          example: 70.0
+        bodyFatPct:
+          type: number
+          format: double
+          nullable: true
+          example: 15.5
+        gender:
+          type: string
+          nullable: true
+          example: Male
+        dateOfBirth:
+          type: string
+          format: date-time
+          nullable: true
+          example: "1990-01-01T00:00:00"
         password:
           type: string
           format: password
@@ -757,6 +856,30 @@ components:
           type: string
           format: email
           example: joe@soap.com
+        heightCm:
+          type: number
+          format: double
+          nullable: true
+          example: 175.5
+        weightKg:
+          type: number
+          format: double
+          nullable: true
+          example: 70.0
+        bodyFatPct:
+          type: number
+          format: double
+          nullable: true
+          example: 15.5
+        gender:
+          type: string
+          nullable: true
+          example: Male
+        dateOfBirth:
+          type: string
+          format: date-time
+          nullable: true
+          example: "1990-01-01T00:00:00"
     Error:
       type: object
       properties:
