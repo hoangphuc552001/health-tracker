@@ -65,6 +65,35 @@ paths:
         '500':
           $ref: '#/components/responses/ServerError'
 
+  /api/v1/me:
+    get:
+      tags: [Users]
+      summary: Get current authenticated user
+      operationId: getCurrentUser
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Current user information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              examples:
+                sample:
+                  value:
+                    id: 1
+                    name: Joe Soap
+                    email: joe@soap.com
+        '401':
+          description: Unauthorized (missing or invalid token)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
   /api/v1/auth/login:
     post:
       tags: [Auth]
