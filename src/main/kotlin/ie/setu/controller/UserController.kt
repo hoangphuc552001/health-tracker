@@ -131,6 +131,13 @@ object UserController {
             throw UserNotFoundException("No users found")
     }
 
+    /**
+     * Retrieves the currently authenticated user based on the context attribute.
+     *
+     * @param ctx Javalin context containing the HTTP request and response
+     * Expects the authenticated user to be set as a context attribute "user"
+     * @throws UserNotFoundException if the authenticated user is not found in the database
+     */
     fun getCurrentUser(ctx: Context) {
         val user = ctx.attribute<User>("user")
         if (user == null) {
