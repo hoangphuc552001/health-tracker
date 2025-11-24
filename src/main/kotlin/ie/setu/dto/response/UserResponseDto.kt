@@ -1,6 +1,7 @@
 package ie.setu.dto.response
 
 import ie.setu.domain.User
+import org.joda.time.DateTime
 
 /**
  * Data Transfer Object for user responses.
@@ -15,7 +16,10 @@ import ie.setu.domain.User
 data class UserResponseDto(
     val id: Int,
     val name: String,
-    val email: String
+    val email: String,
+    val lastLoginAt: DateTime?,
+    val status: String,
+    val role: String
 ) {
     companion object {
         /**
@@ -28,7 +32,10 @@ data class UserResponseDto(
             return UserResponseDto(
                 id = user.id,
                 name = user.name,
-                email = user.email
+                email = user.email,
+                lastLoginAt = user.lastLoginAt,
+                status = user.status,
+                role = user.role
             )
         }
     }

@@ -43,8 +43,58 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiResponseAuthResponse'
+              examples:
+                success:
+                  summary: Successful signup response
+                  value:
+                    success: true
+                    message: Signup successful
+                    timestamp: 1700000000
+                    data:
+                      token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                      user:
+                        userId: 1
+                        name: Joe Soap
+                        email: joe@soap.com
         '409':
           description: Email already in use
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v1/me:
+    get:
+      tags: [Users]
+      summary: Get current authenticated user
+      operationId: getCurrentUser
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          description: Bearer token for authentication
+          schema:
+            type: string
+            example: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+      responses:
+        '200':
+          description: Current user information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              examples:
+                sample:
+                  value:
+                    id: 1
+                    name: Joe Soap
+                    email: joe@soap.com
+        '401':
+          description: Unauthorized (missing or invalid token)
           content:
             application/json:
               schema:
@@ -75,6 +125,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiResponseAuthResponse'
+              examples:
+                success:
+                  summary: Successful login response
+                  value:
+                    success: true
+                    message: Login successful
+                    timestamp: 1700000000
+                    data:
+                      token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                      user:
+                        userId: 1
+                        name: Joe Soap
+                        email: joe@soap.com
         '401':
           description: Invalid credentials
           content:
