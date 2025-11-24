@@ -1,5 +1,6 @@
 package ie.setu.controller
 
+import ie.setu.controller.UserController.userDao
 import ie.setu.domain.User
 import ie.setu.dto.response.UserResponseDto
 import ie.setu.exception.UserNotFoundException
@@ -129,5 +130,20 @@ object UserController {
         else
             throw UserNotFoundException("No users found")
     }
-}
 
+    fun getCurrentUser(ctx: Context) {
+        val user = ctx.attribute<User>("user")
+        if (user == null) {
+            ctx.status(401)
+            return
+        }
+
+        val userDB = userDao.findById(user.id)
+        if (userDB != null) {
+            val userResponseDto = UserResponseDto.fromUser(userDB)
+            ctx.json(userDB)
+        } else {
+            throw UserNotFoundException("User with id ${user.id} not found")
+        }
+    }
+}

@@ -1,6 +1,7 @@
 package ie.setu.domain;
 
 import ie.setu.dto.request.UserRequestDto
+import org.joda.time.DateTime
 
 /**
  * Domain model representing a user in the health tracker system.
@@ -12,7 +13,10 @@ import ie.setu.dto.request.UserRequestDto
 data class User(
     val id: Int = 0,
     val name: String,
-    val email: String
+    val email: String,
+    val lastLoginAt: DateTime? = null,
+    val status: String,
+    val role: String
 ) {
     companion object {
         /**
@@ -26,7 +30,9 @@ data class User(
             return User(
                 id = id,
                 name = dto.name,
-                email = dto.email
+                email = dto.email,
+                status = "ACTIVE",
+                role = "USER"
             )
         }
     }
