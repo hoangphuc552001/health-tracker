@@ -1,5 +1,6 @@
 package ie.setu.controller
 
+import ie.setu.controller.UserController.userDao
 import ie.setu.domain.User
 import ie.setu.dto.response.UserResponseDto
 import ie.setu.exception.UserNotFoundException
@@ -129,5 +130,27 @@ object UserController {
         else
             throw UserNotFoundException("No users found")
     }
-}
 
+    /**
+     * Retrieves the currently authenticated user based on the context attribute.
+     *
+     * @param ctx Javalin context containing the HTTP request and response
+     * Expects the authenticated user to be set as a context attribute "user"
+     * @throws UserNotFoundException if the authenticated user is not found in the database
+     */
+    fun getCurrentUser(ctx: Context) {
+        val user = ctx.attribute<User>("user")
+        if (user == null) {
+            ctx.status(401)
+            return
+        }
+
+        val userDB = userDao.findById(user.id)
+        if (userDB != null) {
+            val userResponseDto = UserResponseDto.fromUser(userDB)
+            ctx.json(userDB)
+        } else {
+            throw UserNotFoundException("User with id ${user.id} not found")
+        }
+    }
+}

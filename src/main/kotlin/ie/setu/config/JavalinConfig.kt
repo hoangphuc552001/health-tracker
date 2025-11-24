@@ -3,10 +3,13 @@ package ie.setu.config
 import ie.setu.controller.UserController
 import ie.setu.controller.ActivityController
 import ie.setu.controller.AuthController
+import ie.setu.dto.response.ApiResponseDto
 import ie.setu.exception.ActivityNotFoundException
 import ie.setu.exception.GlobalExceptionHandler
 import ie.setu.exception.UserNotFoundException
 import ie.setu.exception.ValidationException
+import ie.setu.model.repository.UserDAO
+import ie.setu.utils.JwtUtils
 import ie.setu.utils.jsonObjectMapper
 import io.javalin.Javalin
 import io.javalin.http.ContentType
@@ -67,6 +70,9 @@ class JavalinConfig {
                     post("/signup", AuthController::signup)
                     post("/login", AuthController::login)
                     post("/logout", AuthController::logout)
+                }
+                path("/me") {
+                    get("/", UserController::getCurrentUser)
                 }
                 path("/users") {
                     get(UserController::getAllUsers)
@@ -131,6 +137,52 @@ class JavalinConfig {
             }
         }
     }.apply {
+        val userDao = UserDAO()
+
+        before { ctx ->
+            val path = ctx.path()
+
+            if (!path.startsWith("/api/v1")) {
+                return@before
+            }
+
+            if (path.startsWith("/api/v1/auth")) {
+                return@before
+            }
+
+            val header = ctx.header("Authorization") ?: ""
+            if (!header.startsWith("Bearer ")) {
+                ctx.status(HttpStatus.UNAUTHORIZED)
+                ctx.json(ApiResponseDto.error<String>("Missing or invalid Authorization header"))
+                return@before
+            }
+
+            val token = header.removePrefix("Bearer ").trim()
+            val decoded = try {
+                JwtUtils.verifyToken(token)
+            } catch (e: Exception) {
+                ctx.status(HttpStatus.UNAUTHORIZED)
+                ctx.json(ApiResponseDto.error<String>("Invalid token"))
+                return@before
+            }
+
+            val userId = decoded.subject.toIntOrNull()
+            if (userId == null) {
+                ctx.status(HttpStatus.UNAUTHORIZED)
+                ctx.json(ApiResponseDto.error<String>("Invalid token subject"))
+                return@before
+            }
+
+            val user = userDao.findById(userId)
+            if (user == null) {
+                ctx.status(HttpStatus.UNAUTHORIZED)
+                ctx.json(ApiResponseDto.error<String>("User not found "))
+                return@before
+            }
+
+            ctx.attribute("user", user)
+        }
+
         exception(UserNotFoundException::class.java, exceptionHandler.handleUserNotFoundException())
         exception(ActivityNotFoundException::class.java, exceptionHandler.handleActivityNotFoundException())
         exception(ValidationException::class.java, exceptionHandler.handleValidationException())
