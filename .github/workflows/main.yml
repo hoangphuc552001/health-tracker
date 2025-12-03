@@ -298,17 +298,3 @@ jobs:
       - name: Logout from OpenShift
         if: always()
         run: oc logout || true
-
-  notify-success:
-    needs: [deploy-dev, deploy-prod]
-    runs-on: ubuntu-latest
-    if: always() && (needs.deploy-dev.result == 'success' || needs.deploy-prod.result == 'success')
-
-    steps:
-      - name: Send notification
-        run: |
-          if [ "${{ needs.deploy-prod.result }}" == "success" ]; then
-            echo "Production deployment successful!"
-          elif [ "${{ needs.deploy-dev.result }}" == "success" ]; then
-            echo "Development deployment successful!"
-          fi
