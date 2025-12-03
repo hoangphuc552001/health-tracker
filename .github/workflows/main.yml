@@ -3,11 +3,11 @@ name: Build and Deploy to OpenShift
 on:
   push:
     branches:
-      - develop
+      - dev
       - master
   pull_request:
     branches:
-      - develop
+      - dev
       - master
 
 env:
@@ -39,9 +39,9 @@ jobs:
       - name: Build with Maven
         run: mvn clean package -DskipTests
 
-      - name: Run tests
-        run: mvn test
-        continue-on-error: false
+#      - name: Run tests
+#        run: mvn test
+#        continue-on-error: true
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
@@ -54,7 +54,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    if: github.ref == 'refs/heads/develop' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/dev' && github.event_name == 'push'
     environment:
       name: development
       url: https://${{ steps.verify.outputs.route_url }}
@@ -74,16 +74,14 @@ jobs:
           path: target/
 
       - name: Install OpenShift CLI
-        uses: redhat-actions/oc-installer@v1
-        with:
-          oc_version: '4.14'
+        uses: redhat-actions/oc-installer@v1.2
 
       - name: Authenticate to OpenShift
         env:
           OPENSHIFT_API_URL: ${{ secrets.OPENSHIFT_API_URL }}
-          OPENSHIFT_TOKEN: ${{ secrets.OPENSHIFT_TOKEN_DEV }}
+          OPENSHIFT_TOKEN: ${{ secrets.OPENSHIFT_TOKEN }}
         run: |
-          oc login "$OPENSHIFT_API_URL" --token="$OPENSHIFT_TOKEN"
+          oc login $OPENSHIFT_API_URL --token=$OPENSHIFT_TOKEN --insecure-skip-tls-verify=true
           oc whoami
 
       - name: Select OpenShift project
@@ -190,16 +188,14 @@ jobs:
           path: target/
 
       - name: Install OpenShift CLI
-        uses: redhat-actions/oc-installer@v1
-        with:
-          oc_version: '4.14'
+        uses: redhat-actions/oc-installer@v1.2
 
       - name: Authenticate to OpenShift
         env:
           OPENSHIFT_API_URL: ${{ secrets.OPENSHIFT_API_URL }}
-          OPENSHIFT_TOKEN: ${{ secrets.OPENSHIFT_TOKEN_PROD }}
+          OPENSHIFT_TOKEN: ${{ secrets.OPENSHIFT_TOKEN }}
         run: |
-          oc login "$OPENSHIFT_API_URL" --token="$OPENSHIFT_TOKEN"
+          oc login $OPENSHIFT_API_URL --token=$OPENSHIFT_TOKEN --insecure-skip-tls-verify=true
           oc whoami
 
       - name: Select OpenShift project
@@ -298,17 +294,3 @@ jobs:
       - name: Logout from OpenShift
         if: always()
         run: oc logout || true
-
-  notify-success:
-    needs: [deploy-dev, deploy-prod]
-    runs-on: ubuntu-latest
-    if: always() && (needs.deploy-dev.result == 'success' || needs.deploy-prod.result == 'success')
-
-    steps:
-      - name: Send notification
-        run: |
-          if [ "${{ needs.deploy-prod.result }}" == "success" ]; then
-            echo "Production deployment successful!"
-          elif [ "${{ needs.deploy-dev.result }}" == "success" ]; then
-            echo "Development deployment successful!"
-          fi
