@@ -81,7 +81,7 @@ jobs:
           OPENSHIFT_API_URL: ${{ secrets.OPENSHIFT_API_URL }}
           OPENSHIFT_TOKEN: ${{ secrets.OPENSHIFT_TOKEN_DEV }}
         run: |
-          oc login "$OPENSHIFT_API_URL" --token="$OPENSHIFT_TOKEN"
+          oc login $OPENSHIFT_API_URL --token=$OPENSHIFT_TOKEN --insecure-skip-tls-verify=true
           oc whoami
 
       - name: Select OpenShift project
@@ -195,7 +195,7 @@ jobs:
           OPENSHIFT_API_URL: ${{ secrets.OPENSHIFT_API_URL }}
           OPENSHIFT_TOKEN: ${{ secrets.OPENSHIFT_TOKEN_PROD }}
         run: |
-          oc login "$OPENSHIFT_API_URL" --token="$OPENSHIFT_TOKEN"
+          oc login $OPENSHIFT_API_URL --token=$OPENSHIFT_TOKEN --insecure-skip-tls-verify=true
           oc whoami
 
       - name: Select OpenShift project
