@@ -3,11 +3,11 @@ name: Build and Deploy to OpenShift
 on:
   push:
     branches:
-      - develop
+      - dev
       - master
   pull_request:
     branches:
-      - develop
+      - dev
       - master
 
 env:
@@ -54,7 +54,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    if: github.ref == 'refs/heads/develop' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/dev' && github.event_name == 'push'
     environment:
       name: development
       url: https://${{ steps.verify.outputs.route_url }}
