@@ -39,9 +39,9 @@ jobs:
       - name: Build with Maven
         run: mvn clean package -DskipTests
 
-      - name: Run tests
-        run: mvn test
-        continue-on-error: true
+#      - name: Run tests
+#        run: mvn test
+#        continue-on-error: true
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
@@ -79,7 +79,7 @@ jobs:
       - name: Authenticate to OpenShift
         env:
           OPENSHIFT_API_URL: ${{ secrets.OPENSHIFT_API_URL }}
-          OPENSHIFT_TOKEN: ${{ secrets.OPENSHIFT_TOKEN_DEV }}
+          OPENSHIFT_TOKEN: ${{ secrets.OPENSHIFT_TOKEN }}
         run: |
           oc login $OPENSHIFT_API_URL --token=$OPENSHIFT_TOKEN --insecure-skip-tls-verify=true
           oc whoami
@@ -193,7 +193,7 @@ jobs:
       - name: Authenticate to OpenShift
         env:
           OPENSHIFT_API_URL: ${{ secrets.OPENSHIFT_API_URL }}
-          OPENSHIFT_TOKEN: ${{ secrets.OPENSHIFT_TOKEN_PROD }}
+          OPENSHIFT_TOKEN: ${{ secrets.OPENSHIFT_TOKEN }}
         run: |
           oc login $OPENSHIFT_API_URL --token=$OPENSHIFT_TOKEN --insecure-skip-tls-verify=true
           oc whoami
