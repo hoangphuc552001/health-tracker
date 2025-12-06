@@ -128,7 +128,7 @@ jobs:
             exit 1
           fi
           
-          echo "✅ DEV Deployment successful - $READY_PODS pod(s) running"
+          echo "DEV Deployment successful - $READY_PODS pod(s) running"
           
           ROUTE_URL=$(oc get route ${{ env.APP_NAME }} -o jsonpath='{.spec.host}' 2>/dev/null || echo "No route found")
           echo "route_url=$ROUTE_URL" >> $GITHUB_OUTPUT
@@ -141,12 +141,12 @@ jobs:
           echo "Testing endpoint: https://$ROUTE_URL/health"
           sleep 10
           
-          HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "https://$ROUTE_URL/health" || echo "000")
+          HTTP_STATUS=$(curl -k -s -o /dev/null -w "%{http_code}" "https://$ROUTE_URL/health")
           
-          if [ "$HTTP_STATUS" -eq 200 ]; then
-            echo "✅ Health check passed"
+          if [ "$HTTP_STATUS" = "200" ]; then
+            echo "Health check passed"
           else
-            echo "⚠️ Health check returned status: $HTTP_STATUS"
+            echo "Health check returned status: $HTTP_STATUS"
             exit 1
           fi
 
@@ -266,13 +266,13 @@ jobs:
           echo "Testing endpoint: https://$ROUTE_URL/health"
           sleep 10
           
-          HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "https://$ROUTE_URL/health" || echo "000")
+          HTTP_STATUS=$(curl -k -s -o /dev/null -w "%{http_code}" "https://$ROUTE_URL/health")
           
-          if [ "$HTTP_STATUS" -eq 200 ]; then
+          if [ "$HTTP_STATUS" = "200" ]; then
             echo "Health check passed"
           else
-            echo "⚠Health check returned status: $HTTP_STATUS"
-            echo "::warning::Production health check failed with status $HTTP_STATUS"
+            echo "Health check returned status: $HTTP_STATUS"
+            exit 1
           fi
 
       - name: Run extended production tests
