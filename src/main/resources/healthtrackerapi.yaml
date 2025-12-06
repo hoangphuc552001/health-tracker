@@ -785,6 +785,18 @@ components:
           format: date-time
           nullable: true
           example: "1990-01-01T00:00:00"
+        profileBio:
+          type: string
+          nullable: true
+          example: "Passionate runner and fitness enthusiast"
+        primaryClub:
+          type: string
+          nullable: true
+          example: "City Running Club"
+        heartRate:
+          type: integer
+          nullable: true
+          example: 72
         password:
           type: string
           format: password
