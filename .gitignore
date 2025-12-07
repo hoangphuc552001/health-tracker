@@ -39,6 +39,3 @@ coverage
 
 # Vitest
 __screenshots__/
-
-# Env files
-.env
