@@ -1,12 +1,14 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import LoginForm from '@/components/auth/LoginForm.vue'
 import SignupForm from '@/components/auth/SignupForm.vue'
+import { useAuthStore } from '@/stores/auth'
 
 const routes = [
   {
     path: '/',
     name: 'Home',
-    component: () => import('@/views/Home.vue')
+    component: () => import('@/views/Home.vue'),
+    meta: { requiresAuth: true }
   },
   {
     path: '/login',
@@ -17,12 +19,36 @@ const routes = [
     path: '/signup',
     name: 'Signup',
     component: SignupForm
+  },
+  {
+    path: '/profile',
+    name: 'Profile',
+    component: () => import('@/views/UserProfile.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/stats',
+    name: 'Stats',
+    component: () => import('@/views/UserStats.vue'),
+    meta: { requiresAuth: true }
   }
 ]
 
 const router = createRouter({
   history: createWebHistory(),
   routes
+})
+
+router.beforeEach((to, from, next) => {
+  const authStore = useAuthStore()
+  
+  if (to?.meta?.requiresAuth && !authStore.isAuthenticated.value) {
+    next({ name: 'Login' })
+  } else if ((to.name === 'Login' || to.name === 'Signup') && authStore.isAuthenticated.value) {
+    next({ name: 'Home' })
+  } else {
+    next()
+  }
 })
 
 export default router
