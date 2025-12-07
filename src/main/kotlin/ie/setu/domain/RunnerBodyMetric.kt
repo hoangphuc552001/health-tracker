@@ -26,6 +26,7 @@ data class RunnerBodyMetric(
     val profileBio: String? = null,
     val primaryClub: String? = null,
     val heartRate: Int? = null,
+    val location: String? = null,
     val createdAt: DateTime,
     val updatedAt: DateTime
 )

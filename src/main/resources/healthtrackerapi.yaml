@@ -797,6 +797,10 @@ components:
           type: integer
           nullable: true
           example: 72
+        location:
+          type: string
+          nullable: true
+          example: "Dublin, Ireland"
         password:
           type: string
           format: password

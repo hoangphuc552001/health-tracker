@@ -20,6 +20,7 @@ data class RunnerMetricsResponseDto(
     val dateOfBirth: DateTime?,
     val profileBio: String?,
     val primaryClub: String?,
+    val location: String?,
     val heartRate: Int?
 ) {
     companion object {
@@ -33,7 +34,8 @@ data class RunnerMetricsResponseDto(
                     dateOfBirth = it.dateOfBirth,
                     profileBio = it.profileBio,
                     primaryClub = it.primaryClub,
-                    heartRate = it.heartRate
+                    heartRate = it.heartRate,
+                    location = it.location
                 )
             }
         }

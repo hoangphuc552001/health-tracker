@@ -13,6 +13,7 @@ object RunnerBodyMetric : Table("runner_body_metrics") {
     val profileBio = text("profile_bio").nullable()
     val primaryClub = varchar("primary_club", 100).nullable()
     val heartRate = integer("heart_rate").nullable()
+    val location = varchar("location", 100).nullable()
     val dateOfBirth = datetime("date_of_birth").nullable()
     val createdAt = datetime("created_at")
     val updatedAt = datetime("updated_at")

@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS runner_body_metrics
     gender VARCHAR(10) CHECK (gender IN ('MALE', 'FEMALE', 'OTHER')),
     profile_bio TEXT,
     primary_club VARCHAR(100),
+    location VARCHAR(255),
     heart_rate INTEGER,
     date_of_birth DATE,
 
