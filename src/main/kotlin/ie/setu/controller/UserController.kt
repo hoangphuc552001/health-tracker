@@ -137,24 +137,28 @@ object UserController {
         val userId = user.id
         val body = ctx.body()
 
-        val requestMap = jsonToObject<Map<String, String>>(body)
+        val requestMap = jsonToObject<Map<String, Any>>(body)
 
         if (requestMap.containsKey("name")) {
-            val foundUser: User = jsonToObject(body)
-            if (userDao.update(id = userId, user = foundUser) == 0) {
+            val updatedUser = user.copy(name = requestMap["name"] as String)
+            if (userDao.update(id = userId, user = updatedUser) == 0) {
                 throw UserNotFoundException("No users found")
             }
         }
 
         runnerMetricsDao.update(
             userId = userId,
-            heightCm = requestMap["heightCm"]?.toDoubleOrNull(),
-            weightKg = requestMap["weightKg"]?.toDoubleOrNull(),
-            bodyFatPct = requestMap["bodyFatPct"]?.toDoubleOrNull(),
-            gender = requestMap["gender"],
-            dateOfBirth = requestMap["dateOfBirth"]?.let {
+            heightCm = requestMap["heightCm"]?.toString()?.toDoubleOrNull(),
+            weightKg = requestMap["weightKg"]?.toString()?.toDoubleOrNull(),
+            bodyFatPct = requestMap["bodyFatPct"]?.toString()?.toDoubleOrNull(),
+            gender = requestMap["gender"] as? String,
+            dateOfBirth = (requestMap["dateOfBirth"] as? String)?.let {
                 DateTimeFormat.forPattern("dd-MM-yyyy").parseDateTime(it)
-            }
+            },
+            profileBio = requestMap["profileBio"] as? String,
+            primaryClub = requestMap["primaryClub"] as? String,
+            heartRate = requestMap["heartRate"]?.toString()?.toIntOrNull(),
+            location = requestMap["location"] as? String
         )
 
         ctx.status(204)
