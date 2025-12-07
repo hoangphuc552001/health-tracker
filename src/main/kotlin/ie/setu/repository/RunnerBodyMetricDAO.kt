@@ -35,7 +35,11 @@ class RunnerBodyMetricDAO {
         weightKg: Double? = null,
         bodyFatPct: Double? = null,
         gender: String? = null,
-        dateOfBirth: DateTime? = null
+        dateOfBirth: DateTime? = null,
+        profileBio: String? = null,
+        primaryClub: String? = null,
+        heartRate: Int? = null,
+        location: String? = null
     ): Int {
         return transaction {
             RunnerBodyMetricTable.update({ RunnerBodyMetricTable.userId eq userId }) {
@@ -44,6 +48,10 @@ class RunnerBodyMetricDAO {
                 bodyFatPct?.let { value -> it[RunnerBodyMetricTable.bodyFatPct] = value }
                 gender?.let { value -> it[RunnerBodyMetricTable.gender] = value }
                 dateOfBirth?.let { value -> it[RunnerBodyMetricTable.dateOfBirth] = value }
+                profileBio?.let { value -> it[RunnerBodyMetricTable.profileBio] = value }
+                primaryClub?.let { value -> it[RunnerBodyMetricTable.primaryClub] = value }
+                heartRate?.let { value -> it[RunnerBodyMetricTable.heartRate] = value }
+                location?.let { value -> it[RunnerBodyMetricTable.location] = value }
                 it[updatedAt] = DateTime.now()
             }
         }
@@ -57,6 +65,10 @@ class RunnerBodyMetricDAO {
             bodyFatPct = row[RunnerBodyMetricTable.bodyFatPct],
             gender = row[RunnerBodyMetricTable.gender],
             dateOfBirth = row[RunnerBodyMetricTable.dateOfBirth],
+            profileBio = row[RunnerBodyMetricTable.profileBio],
+            primaryClub = row[RunnerBodyMetricTable.primaryClub],
+            heartRate = row[RunnerBodyMetricTable.heartRate],
+            location = row[RunnerBodyMetricTable.location],
             createdAt = row[RunnerBodyMetricTable.createdAt],
             updatedAt = row[RunnerBodyMetricTable.updatedAt]
         )

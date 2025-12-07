@@ -17,7 +17,11 @@ data class RunnerMetricsResponseDto(
     val weightKg: Double?,
     val bodyFatPct: Double?,
     val gender: String?,
-    val dateOfBirth: DateTime?
+    val dateOfBirth: DateTime?,
+    val profileBio: String?,
+    val primaryClub: String?,
+    val location: String?,
+    val heartRate: Int?
 ) {
     companion object {
         fun fromDomain(metric: RunnerBodyMetric?): RunnerMetricsResponseDto? {
@@ -27,7 +31,11 @@ data class RunnerMetricsResponseDto(
                     weightKg = it.weightKg,
                     bodyFatPct = it.bodyFatPct,
                     gender = it.gender,
-                    dateOfBirth = it.dateOfBirth
+                    dateOfBirth = it.dateOfBirth,
+                    profileBio = it.profileBio,
+                    primaryClub = it.primaryClub,
+                    heartRate = it.heartRate,
+                    location = it.location
                 )
             }
         }

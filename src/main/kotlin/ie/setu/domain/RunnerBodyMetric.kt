@@ -23,6 +23,10 @@ data class RunnerBodyMetric(
     val bodyFatPct: Double? = null,
     val gender: String? = null,
     val dateOfBirth: DateTime? = null,
+    val profileBio: String? = null,
+    val primaryClub: String? = null,
+    val heartRate: Int? = null,
+    val location: String? = null,
     val createdAt: DateTime,
     val updatedAt: DateTime
 )
