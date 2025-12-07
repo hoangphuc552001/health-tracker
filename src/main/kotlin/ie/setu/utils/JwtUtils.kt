@@ -22,7 +22,7 @@ object JwtUtils {
      * @return A signed JWT token as a String
      */
     fun generateToken(userId: Int, email: String): String {
-        val expiresAt = Date(System.currentTimeMillis() + EnvironmentConfig.JWT_EXPIRES_MS)
+        val expiresAt = Date(System.currentTimeMillis() + EnvironmentConfig.JWT_EXPIRES_IN)
         return JWT.create()
             .withSubject(userId.toString())
             .withClaim("email", email)
