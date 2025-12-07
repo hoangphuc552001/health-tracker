@@ -193,7 +193,7 @@ class ActivityControllerTest {
 
             val retrievedActivity: Activity = jsonToObject(retrieveResponse.body.toString())
             assertEquals("Running", retrievedActivity.description)
-            assertEquals(30.0, retrievedActivity.duration)
+            assertEquals(30, retrievedActivity.duration)
             assertEquals(300, retrievedActivity.calories)
             assertEquals(addedUser.id, retrievedActivity.userId)
 
@@ -218,7 +218,7 @@ class ActivityControllerTest {
             val updatedActivityResponse = retrieveActivityById(addedActivity.id)
             val updatedActivity: Activity = jsonToObject(updatedActivityResponse.body.toString())
             assertEquals("Updated Running", updatedActivity.description)
-            assertEquals(35.0, updatedActivity.duration)
+            assertEquals(35, updatedActivity.duration)
             assertEquals(350, updatedActivity.calories)
 
             deleteActivity(addedActivity.id)

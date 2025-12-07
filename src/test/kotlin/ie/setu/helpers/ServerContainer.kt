@@ -8,6 +8,9 @@ object ServerContainer {
         startServerContainer()
     }
 
-    private fun startServerContainer() = JavalinConfig().startJavalinService()
+    private fun startServerContainer(): io.javalin.Javalin {
+        System.setProperty("test.mode", "true")
+        return JavalinConfig().startJavalinService()
+    }
 
 }

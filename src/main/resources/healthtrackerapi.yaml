@@ -612,6 +612,123 @@ paths:
           $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/ServerError'
+    post:
+      tags: [Activities]
+      summary: Create activity for a specific user
+      operationId: addActivityByUserId
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivityCreate'
+            examples:
+              create:
+                value:
+                  description: Morning Run
+                  duration: 30
+                  calories: 350
+                  started: "2024-12-07T06:30:00"
+                  userId: 1
+                  activityType: Running
+                  distanceKm: 5.2
+                  paceMinPerKm: 5.77
+                  elevationGainM: 45
+                  averageHeartRate: 145
+                  maxHeartRate: 165
+                  perceivedEffort: 7
+                  weatherCondition: Clear
+                  temperatureC: 15.5
+                  location: Central Park
+                  notes: Felt great
+      responses:
+        '201':
+          description: Activity created for user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Activity'
+              examples:
+                created:
+                  value:
+                    id: 10
+                    userId: 1
+                    description: Morning Run
+                    duration: 30
+                    calories: 350
+                    started: "2024-12-07T06:30:00"
+                    activityType: Running
+                    distanceKm: 5.2
+                    paceMinPerKm: 5.77
+                    elevationGainM: 45
+                    averageHeartRate: 145
+                    maxHeartRate: 165
+                    perceivedEffort: 7
+                    weatherCondition: Clear
+                    temperatureC: 15.5
+                    location: Central Park
+                    notes: Felt great
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      tags: [Activities]
+      summary: Update activity for a specific user
+      operationId: updateActivityByUserId
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+        - in: query
+          name: activityId
+          required: true
+          description: ID of the activity to update
+          schema:
+            type: integer
+            example: 10
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivityUpdate'
+            examples:
+              update:
+                value:
+                  description: Updated Morning Run
+                  duration: 32
+                  calories: 360
+                  started: "2024-12-07T06:30:00"
+                  activityType: Running
+                  distanceKm: 5.5
+                  notes: Updated notes
+      responses:
+        '200':
+          description: Activity updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Activity'
+              examples:
+                updated:
+                  value:
+                    id: 10
+                    userId: 1
+                    description: Updated Morning Run
+                    duration: 32
+                    calories: 360
+                    started: "2024-12-07T06:30:00"
+                    activityType: Running
+                    distanceKm: 5.5
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
 
 components:
   securitySchemes:
