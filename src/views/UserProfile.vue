@@ -15,6 +15,10 @@
           {{ error }}
         </div>
 
+        <div v-if="successMessage" class="alert alert-success" role="alert">
+          {{ successMessage }}
+        </div>
+
         <div v-if="!loading" class="card shadow p-3 mb-5 bg-body rounded">
           <div class="card-body">
             <div class="profile-field">
@@ -134,7 +138,10 @@
               </div>
 
               <div class="text-center mt-4">
-                <button class="btn btn-primary px-5" @click="saveProfile">Save Changes</button>
+                <button class="btn btn-primary px-5" @click="saveProfile" :disabled="updating">
+                  <span v-if="updating" class="spinner-border spinner-border-sm me-2" role="status"></span>
+                  {{ updating ? 'Saving...' : 'Save Changes' }}
+                </button>
               </div>
             </div>
           </div>
@@ -147,6 +154,7 @@
 import {ref, onMounted} from 'vue'
 import {useAuthStore} from '@/stores/auth'
 import {userService} from '@/services/userService'
+import {formatDate, formatDateForApi} from '@/utils/dateUtils'
 
 const authStore = useAuthStore()
 
@@ -164,13 +172,9 @@ const profileData = ref({
 })
 
 const loading = ref(false)
+const updating = ref(false)
 const error = ref(null)
-
-const formatDate = (isoDate) => {
-  if (!isoDate) return ''
-  const date = new Date(isoDate)
-  return date.toISOString().split('T')[0]
-}
+const successMessage = ref(null)
 
 const fetchUserProfile = async () => {
   loading.value = true
@@ -190,8 +194,8 @@ const fetchUserProfile = async () => {
         weight: metrics.weightKg ? String(metrics.weightKg) : '',
         bio: metrics.profileBio || '',
         height: metrics.heightCm ? String(metrics.heightCm) : '',
-        bodyFat: metrics.bodyFatPercentage ? String(metrics.bodyFatPercentage) : '',
-        heartRate: metrics.restingHeartRate ? String(metrics.restingHeartRate) : ''
+        bodyFat: metrics.bodyFatPct ? String(metrics.bodyFatPct) : '',
+        heartRate: metrics.heartRate ? String(metrics.heartRate) : ''
       }
     } else {
       error.value = result.message
@@ -209,18 +213,47 @@ onMounted(() => {
   fetchUserProfile()
 })
 
-const saveProfile = () => {
-  console.log('Saving profile:', profileData.value)
+const saveProfile = async () => {
+  updating.value = true
+  error.value = null
+  successMessage.value = null
+  
+  try {
+    const updateData = {
+      name: profileData.value.name,
+      dateOfBirth: formatDateForApi(profileData.value.birthday),
+      gender: profileData.value.gender,
+      heightCm: profileData.value.height ? Number(profileData.value.height) : null,
+      weightKg: profileData.value.weight ? Number(profileData.value.weight) : null,
+      bodyFatPct: profileData.value.bodyFat ? Number(profileData.value.bodyFat) : null,
+      heartRate: profileData.value.heartRate ? Number(profileData.value.heartRate) : null,
+      location: profileData.value.location,
+      primaryClub: profileData.value.primaryClub,
+      profileBio: profileData.value.bio
+    }
+
+    const result = await userService.updateUser(authStore.token.value, updateData)
+    
+    if (result.success) {
+      successMessage.value = 'Profile updated successfully!'
+      await fetchUserProfile()
+      
+      setTimeout(() => {
+        successMessage.value = null
+      }, 3000)
+    } else {
+      error.value = result.message || 'Failed to update profile'
+    }
+  } catch (err) {
+    error.value = 'An error occurred while updating profile'
+    console.error('Error updating profile:', err)
+  } finally {
+    updating.value = false
+  }
 }
 </script>
 
 <style scoped>
-.avatar-large img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 .profile-field {
   padding: 15px 0;
   border-bottom: 1px solid #e0e0e0;

@@ -3,12 +3,12 @@
     <div class="row">
       <div class="col-md-10 mx-auto">
         <h1 class="mb-4">My Stats</h1>
-        
+
         <div class="row g-4">
           <div class="col-md-6 col-lg-3">
             <div class="card stats-card">
               <div class="card-body text-center">
-                <i class="fa-solid fa-person-running fa-3x text-primary mb-3"></i>
+                <i class="bi bi-person-walking display-4 text-primary mb-3"></i>
                 <h3 class="mb-1">{{ totalRuns }}</h3>
                 <p class="text-muted mb-0">Total Runs</p>
               </div>
@@ -18,7 +18,7 @@
           <div class="col-md-6 col-lg-3">
             <div class="card stats-card">
               <div class="card-body text-center">
-                <i class="fa-solid fa-road fa-3x text-success mb-3"></i>
+                <i class="bi bi-signpost display-4 text-success mb-3"></i>
                 <h3 class="mb-1">{{ totalDistance }} km</h3>
                 <p class="text-muted mb-0">Total Distance</p>
               </div>
@@ -28,7 +28,7 @@
           <div class="col-md-6 col-lg-3">
             <div class="card stats-card">
               <div class="card-body text-center">
-                <i class="fa-solid fa-clock fa-3x text-warning mb-3"></i>
+                <i class="bi bi-clock display-4 text-warning mb-3"></i>
                 <h3 class="mb-1">{{ totalTime }}</h3>
                 <p class="text-muted mb-0">Total Time</p>
               </div>
@@ -38,7 +38,7 @@
           <div class="col-md-6 col-lg-3">
             <div class="card stats-card">
               <div class="card-body text-center">
-                <i class="fa-solid fa-gauge-high fa-3x text-danger mb-3"></i>
+                <i class="bi bi-speedometer2 display-4 text-danger mb-3"></i>
                 <h3 class="mb-1">{{ avgPace }}</h3>
                 <p class="text-muted mb-0">Avg Pace (min/km)</p>
               </div>

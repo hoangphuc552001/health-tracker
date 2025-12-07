@@ -5,7 +5,7 @@
         <div class="card shadow mt-5">
           <div class="card-body p-4">
             <h2 class="card-title text-center mb-4">
-              <i class="fas fa-user-plus me-2"></i>
+              <i class="bi bi-person-plus-fill me-2"></i>
               Sign Up
             </h2>
             <form @submit.prevent="handleSignup">
@@ -28,7 +28,6 @@
                   v-model="formData.email"
                   required
                 >
-                <div id="emailHelp" class="form-text">We'll never share your email with anyone else.</div>
               </div>
               <div class="mb-3">
                 <label for="password" class="form-label">Password</label>
@@ -58,7 +57,7 @@
               </div>
               <button type="submit" class="btn btn-primary w-100" :disabled="loading">
                 <span v-if="loading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-                <i v-else class="fas fa-user-plus me-2"></i>
+                <i class="bi bi-person-plus-fill me-2"></i>
                 {{ loading ? 'Signing up...' : 'Sign Up' }}
               </button>
             </form>
