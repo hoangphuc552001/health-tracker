@@ -27,7 +27,6 @@
                   id="email" 
                   v-model="formData.email"
                   required
-                  aria-describedby="emailHelp"
                 >
                 <div id="emailHelp" class="form-text">We'll never share your email with anyone else.</div>
               </div>
