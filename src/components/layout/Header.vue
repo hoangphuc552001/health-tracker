@@ -10,6 +10,23 @@
         <span class="navbar-toggler-icon"></span>
       </button>
       <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item" v-if="isAuthenticated">
+            <router-link to="/" class="nav-link" active-class="active">
+              Activity
+            </router-link>
+          </li>
+          <li class="nav-item" v-if="isAuthenticated">
+            <router-link to="/plan" class="nav-link" active-class="active">
+              Plan
+            </router-link>
+          </li>
+          <li class="nav-item" v-if="isAuthenticated">
+            <router-link to="/leaderboard" class="nav-link" active-class="active">
+              Leaderboard
+            </router-link>
+          </li>
+        </ul>
         <ul class="navbar-nav ms-auto">
           <li class="nav-item">
             <router-link to="/login" class="nav-link" v-if="!isAuthenticated">
