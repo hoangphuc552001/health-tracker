@@ -122,8 +122,8 @@ class ActivityDAOTest {
                 populateUserTable()
                 val activityDAO = populateActivityTable()
 
-                val activity3updated = Activity(id = 3, description = "Cardio", duration = 42.0,
-                    calories = 220, started = "2025-11-11T11:00:00".let { DateTime.parse(it) }, userId = 2)
+                val activity3updated = Activity(id = 3, userId = 2, description = "Cardio", duration = 42,
+                    calories = 220, started = "2025-11-11T11:00:00".let { DateTime.parse(it) })
                 activityDAO.updateByActivityId(activity3updated.id, activity3updated)
                 assertEquals(activity3updated, activityDAO.findByActivityId(3))
             }
@@ -135,8 +135,8 @@ class ActivityDAOTest {
                 populateUserTable()
                 val activityDAO = populateActivityTable()
 
-                val activity4updated = Activity(id = 4, description = "Cardio", duration = 42.0,
-                    calories = 220, started = "2025-11-11T11:00:00".let { DateTime.parse(it) }, userId = 2)
+                val activity4updated = Activity(id = 4, userId = 2, description = "Cardio", duration = 42,
+                    calories = 220, started = "2025-11-11T11:00:00".let { DateTime.parse(it) })
                 activityDAO.updateByActivityId(4, activity4updated)
                 assertEquals(null, activityDAO.findByActivityId(4))
                 assertEquals(3, activityDAO.getAll().size)

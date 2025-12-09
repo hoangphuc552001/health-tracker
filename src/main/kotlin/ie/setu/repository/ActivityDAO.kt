@@ -78,11 +78,27 @@ class ActivityDAO {
     fun save(activity: Activity): Int? {
         return transaction {
             Activities.insert {
+                it[userId] = activity.userId
                 it[description] = activity.description
                 it[duration] = activity.duration
-                it[started] = activity.started
                 it[calories] = activity.calories
-                it[userId] = activity.userId
+                it[started] = activity.started
+                it[activityType] = activity.activityType
+                it[distanceKm] = activity.distanceKm
+                it[paceMinPerKm] = activity.paceMinPerKm
+                it[elevationGainM] = activity.elevationGainM
+                it[averageHeartRate] = activity.averageHeartRate
+                it[maxHeartRate] = activity.maxHeartRate
+                it[perceivedEffort] = activity.perceivedEffort
+                it[weatherCondition] = activity.weatherCondition
+                it[temperatureC] = activity.temperatureC
+                it[location] = activity.location
+                it[routeData] = activity.routeData
+                it[splits] = activity.splits
+                it[tags] = activity.tags
+                it[notes] = activity.notes
+                it[createdAt] = activity.createdAt
+                it[updatedAt] = activity.updatedAt
             } get Activities.id
         }
     }
@@ -121,11 +137,26 @@ class ActivityDAO {
     fun updateByActivityId(id: Int, activity: Activity): Int {
         return transaction {
             Activities.update({ Activities.id eq id }) {
+                it[userId] = activity.userId
                 it[description] = activity.description
                 it[duration] = activity.duration
-                it[started] = activity.started
                 it[calories] = activity.calories
-                it[userId] = activity.userId
+                it[started] = activity.started
+                it[activityType] = activity.activityType
+                it[distanceKm] = activity.distanceKm
+                it[paceMinPerKm] = activity.paceMinPerKm
+                it[elevationGainM] = activity.elevationGainM
+                it[averageHeartRate] = activity.averageHeartRate
+                it[maxHeartRate] = activity.maxHeartRate
+                it[perceivedEffort] = activity.perceivedEffort
+                it[weatherCondition] = activity.weatherCondition
+                it[temperatureC] = activity.temperatureC
+                it[location] = activity.location
+                it[routeData] = activity.routeData
+                it[splits] = activity.splits
+                it[tags] = activity.tags
+                it[notes] = activity.notes
+                it[updatedAt] = activity.updatedAt
             }
         }
     }

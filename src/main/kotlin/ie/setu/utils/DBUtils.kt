@@ -17,9 +17,25 @@ fun mapToUser(it: ResultRow) = User(
 
 fun mapToActivity(it: ResultRow) = Activity(
     id = it[Activities.id],
+    userId = it[Activities.userId],
     description = it[Activities.description],
     duration = it[Activities.duration],
-    started = it[Activities.started],
     calories = it[Activities.calories],
-    userId = it[Activities.userId]
+    started = it[Activities.started],
+    activityType = it[Activities.activityType],
+    distanceKm = it[Activities.distanceKm],
+    paceMinPerKm = it[Activities.paceMinPerKm],
+    elevationGainM = it[Activities.elevationGainM],
+    averageHeartRate = it[Activities.averageHeartRate],
+    maxHeartRate = it[Activities.maxHeartRate],
+    perceivedEffort = it[Activities.perceivedEffort],
+    weatherCondition = it[Activities.weatherCondition],
+    temperatureC = it[Activities.temperatureC],
+    location = it[Activities.location],
+    routeData = it[Activities.routeData],
+    splits = it[Activities.splits],
+    tags = it[Activities.tags],
+    notes = it[Activities.notes],
+    createdAt = it[Activities.createdAt],
+    updatedAt = it[Activities.updatedAt]
 )

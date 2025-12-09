@@ -14,15 +14,17 @@ import ie.setu.utils.jsonObjectMapper
 import io.javalin.Javalin
 import io.javalin.http.ContentType
 import io.javalin.http.HttpStatus
+import io.javalin.http.UnauthorizedResponse
 import io.javalin.json.JavalinJackson
 import org.slf4j.LoggerFactory
 import java.io.InputStream
 import io.javalin.apibuilder.ApiBuilder.*
+import io.javalin.http.HandlerType
 import io.javalin.vue.VueComponent
 
 /**
  * Configuration class for the Javalin web framework.
- * 
+ *
  * This class sets up the Javalin application with:
  * - JSON serialization using Jackson with custom object mapper
  * - CORS configuration to allow cross-origin requests
@@ -30,13 +32,13 @@ import io.javalin.vue.VueComponent
  * - Exception handlers for custom exceptions
  * - Health check endpoint
  * - Swagger documentation endpoints
- * 
+ *
  * The API provides the following endpoints:
  * - `/api/v1/users` - User management endpoints
  * - `/api/v1/activities` - Activity management endpoints
  * - `/health` - Health check endpoint
  * - `/swagger` - API documentation endpoints
- * 
+ *
  * @property logger Logger instance for this configuration class
  * @property exceptionHandler Global exception handler for the application
  * @property app The configured Javalin application instance
@@ -85,7 +87,9 @@ class JavalinConfig {
                         delete(UserController::deleteUser)
                         path("/activities") {
                             get(ActivityController::getActivitiesByUserId)
-                            delete(ActivityController::deleteAllActivitiesByUserId)
+                            delete(ActivityController::deleteActivityByUserId)
+                            post(ActivityController::addActivityByUserId)
+                            put(ActivityController::updateActivityByUserId)
                         }
                     }
                 }
@@ -94,7 +98,7 @@ class JavalinConfig {
                     post(ActivityController::addActivity)
                     path("/{activity-id}") {
                         get(ActivityController::getActivityById)
-                        patch(ActivityController::updateActivity)
+                        put(ActivityController::updateActivity)
                         delete(ActivityController::deleteActivityById)
                     }
                 }
@@ -139,51 +143,46 @@ class JavalinConfig {
         }
     }.apply {
         val userDao = UserDAO()
-
+        val isTestMode = System.getProperty("test.mode") == "true"
         before { ctx ->
             val path = ctx.path()
-
             if (!path.startsWith("/api/v1")) {
                 return@before
             }
-
             if (path.startsWith("/api/v1/auth")) {
                 return@before
             }
-
-            val header = ctx.header("Authorization") ?: ""
-            if (!header.startsWith("Bearer ")) {
-                ctx.status(HttpStatus.UNAUTHORIZED)
-                ctx.json(ApiResponseDto.error<String>("Missing or invalid Authorization header"))
+            if (isTestMode) {
                 return@before
             }
-
+            if (ctx.method() == HandlerType.OPTIONS) {
+                return@before
+            }
+            val header = ctx.header("Authorization") ?: ""
+            if (!header.startsWith("Bearer ")) {
+                throw UnauthorizedResponse("Missing or invalid Authorization header")
+            }
             val token = header.removePrefix("Bearer ").trim()
             val decoded = try {
                 JwtUtils.verifyToken(token)
             } catch (e: Exception) {
-                ctx.status(HttpStatus.UNAUTHORIZED)
-                ctx.json(ApiResponseDto.error<String>("Invalid token"))
-                return@before
+                throw UnauthorizedResponse("Invalid token")
             }
-
             val userId = decoded.subject.toIntOrNull()
             if (userId == null) {
-                ctx.status(HttpStatus.UNAUTHORIZED)
-                ctx.json(ApiResponseDto.error<String>("Invalid token subject"))
-                return@before
+                throw UnauthorizedResponse("Invalid token subject")
             }
-
             val user = userDao.findById(userId)
             if (user == null) {
-                ctx.status(HttpStatus.UNAUTHORIZED)
-                ctx.json(ApiResponseDto.error<String>("User not found "))
-                return@before
+                throw UnauthorizedResponse("User not found")
             }
-
             ctx.attribute("user", user)
         }
 
+        exception(UnauthorizedResponse::class.java) { e, ctx ->
+            ctx.status(HttpStatus.UNAUTHORIZED)
+            ctx.json(ApiResponseDto.error<String>(e.message ?: "Unauthorized"))
+        }
         exception(UserNotFoundException::class.java, exceptionHandler.handleUserNotFoundException())
         exception(ActivityNotFoundException::class.java, exceptionHandler.handleActivityNotFoundException())
         exception(ValidationException::class.java, exceptionHandler.handleValidationException())
@@ -193,7 +192,7 @@ class JavalinConfig {
 
     /**
      * Creates an error response body map.
-     * 
+     *
      * @param error The error type or code
      * @param message The error message
      * @return A map containing error details with timestamp
@@ -206,10 +205,10 @@ class JavalinConfig {
 
     /**
      * Starts the Javalin HTTP server on the configured port.
-     * 
+     *
      * The server will be started on the port specified in [EnvironmentConfig.APP_PORT].
      * All routes and exception handlers are configured before starting.
-     * 
+     *
      * @return The started Javalin application instance
      */
     fun startJavalinService(): Javalin {

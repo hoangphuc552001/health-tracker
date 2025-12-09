@@ -22,10 +22,10 @@ val users = arrayListOf<User>(
 )
 
 val activities = arrayListOf<Activity>(
-    Activity(id = 1, description = "Running", duration = 30.0, calories = 300, started = DateTime.parse("2024-01-01T10:00:00"), userId = 1),
-    Activity(id = 2, description = "Cycling", duration = 45.0, calories = 400, started = DateTime.parse("2024-01-02T14:00:00"), userId = 1),
-    Activity(id = 3, description = "Swimming", duration = 20.0, calories = 200, started = DateTime.parse("2024-01-03T09:00:00"), userId = 2),
-    Activity(id = 4, description = "Walking", duration = 60.0, calories = 250, started = DateTime.parse("2024-01-04T16:00:00"), userId = 2)
+    Activity(id = 1, userId = 1, description = "Running", duration = 30, calories = 300, started = DateTime.parse("2024-01-01T10:00:00")),
+    Activity(id = 2, userId = 1, description = "Cycling", duration = 45, calories = 400, started = DateTime.parse("2024-01-02T14:00:00")),
+    Activity(id = 3, userId = 2, description = "Swimming", duration = 20, calories = 200, started = DateTime.parse("2024-01-03T09:00:00")),
+    Activity(id = 4, userId = 2, description = "Walking", duration = 60, calories = 250, started = DateTime.parse("2024-01-04T16:00:00"))
 )
 fun populateUserTable(): UserDAO {
     SchemaUtils.create(Users)

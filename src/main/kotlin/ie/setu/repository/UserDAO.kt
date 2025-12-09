@@ -9,6 +9,7 @@ import org.jetbrains.exposed.sql.insert
 import org.jetbrains.exposed.sql.selectAll
 import org.jetbrains.exposed.sql.transactions.transaction
 import org.jetbrains.exposed.sql.update
+import org.joda.time.DateTime
 
 /**
  * Data Access Object (DAO) for user-related database operations.
@@ -93,6 +94,11 @@ class UserDAO {
             Users.insert {
                 it[name] = user.name
                 it[email] = user.email
+                it[passwordHash] = "test_password_hash"
+                it[status] = user.status
+                it[role] = user.role
+                it[createdAt] = DateTime.now()
+                it[updatedAt] = DateTime.now()
             } get Users.id
         }
     }

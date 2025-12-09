@@ -34,15 +34,11 @@ object ActivityController {
      * Retrieves all activities from the database.
      * 
      * @param ctx Javalin context containing the HTTP request and response
-     * @throws ActivityNotFoundException if no activities are found in the database
+     * @return Returns an empty list if no activities are found
      */
     fun getAllActivities(ctx: Context) {
         val activities = activityDAO.getAll()
-        if (activities.isNotEmpty()) {
-            ctx.status(200)
-        } else {
-            throw ActivityNotFoundException("No activities found")
-        }
+        ctx.status(200)
         ctx.json(activities)
     }
 
@@ -52,17 +48,14 @@ object ActivityController {
      * @param ctx Javalin context containing the HTTP request and response
      * The user ID should be provided as a path parameter: `{user-id}`
      * @throws UserNotFoundException if the user with the specified ID is not found
-     * @throws ActivityNotFoundException if no activities are found for the user
+     * @return Returns an empty list if no activities are found for the user
      */
     fun getActivitiesByUserId(ctx: Context) {
         val user = userDao.findById(ctx.pathParam("user-id").toInt())
         if (user != null) {
             val activities = activityDAO.findByUserId(ctx.pathParam("user-id").toInt())
-            if (activities.isNotEmpty()) {
-                ctx.json(activities)
-            } else {
-                throw ActivityNotFoundException("No activities found for user with id ${ctx.pathParam("user-id")}")
-            }
+            ctx.status(200)
+            ctx.json(activities)
         } else {
             throw UserNotFoundException("User with id ${ctx.pathParam("user-id")} not found")
         }
@@ -108,33 +101,48 @@ object ActivityController {
      * 
      * @param ctx Javalin context containing the HTTP request and response
      * The user ID should be provided as a path parameter: `{user-id}`
-     * Returns HTTP status 204 (No Content) on successful deletion
-     * @throws ActivityNotFoundException if no activities are found for the user
+     * Returns HTTP status 204 (No Content) whether activities exist or not (idempotent)
      */
     fun deleteAllActivitiesByUserId(ctx: Context) {
-        val deletedCount = activityDAO.deleteByUserId(ctx.pathParam("user-id").toInt())
-        if (deletedCount > 0) {
-            ctx.status(204)
+        activityDAO.deleteByUserId(ctx.pathParam("user-id").toInt())
+        ctx.status(204)
+    }
+
+    fun deleteActivityByUserId(ctx: Context) {
+        val userId = ctx.pathParam("user-id").toInt()
+        val activityId = ctx.queryParam("activityId")?.toInt()
+            ?: throw IllegalArgumentException("activityId query parameter is required")
+
+        val user = userDao.findById(userId)
+        if (user != null) {
+            val existingActivity = activityDAO.findByActivityId(activityId)
+            if (existingActivity != null && existingActivity.userId == userId) {
+                val deletedCount = activityDAO.deleteByActivityId(activityId)
+                if (deletedCount > 0) {
+                    ctx.status(204)
+                } else {
+                    throw ActivityNotFoundException("Failed to delete activity with id $activityId")
+                }
+            } else {
+                throw ActivityNotFoundException("Activity with id $activityId not found for user $userId")
+            }
         } else {
-            throw ActivityNotFoundException("No activities found")
+            throw UserNotFoundException("User with id $userId not found")
         }
     }
+
+
 
     /**
      * Deletes an activity by its unique ID.
      * 
      * @param ctx Javalin context containing the HTTP request and response
      * The activity ID should be provided as a path parameter: `{activity-id}`
-     * Returns HTTP status 204 (No Content) on successful deletion
-     * @throws ActivityNotFoundException if the activity with the specified ID is not found
+     * Returns HTTP status 204 (No Content) whether the activity exists or not (idempotent)
      */
     fun deleteActivityById(ctx: Context) {
-        val deletedCount = activityDAO.deleteByActivityId(ctx.pathParam("activity-id").toInt())
-        if (deletedCount > 0) {
-            ctx.status(204)
-        } else {
-            throw ActivityNotFoundException("No activities found")
-        }
+        activityDAO.deleteByActivityId(ctx.pathParam("activity-id").toInt())
+        ctx.status(204)
     }
 
     /**
@@ -162,6 +170,75 @@ object ActivityController {
             }
         } else {
             throw ActivityNotFoundException("Activity with id ${ctx.pathParam("activity-id")} not found")
+        }
+    }
+
+    /**
+     * Creates a new activity for a specific user.
+     * 
+     * The activity data should be provided in the request body as JSON.
+     * The userId from the path parameter will be used.
+     * Returns the created activity with the generated ID and HTTP status 201.
+     * 
+     * @param ctx Javalin context containing the HTTP request and response
+     * The user ID should be provided as a path parameter: `{user-id}`
+     * @throws UserNotFoundException if the user with the specified ID is not found
+     */
+    fun addActivityByUserId(ctx: Context) {
+        val userId = ctx.pathParam("user-id").toInt()
+        val user = userDao.findById(userId)
+        if (user != null) {
+            val activity = jsonToObject<Activity>(ctx.body())
+            val activityWithUserId = activity.copy(userId = userId)
+            val activityId = activityDAO.save(activityWithUserId)
+            if (activityId != null) {
+                val savedActivity = activityWithUserId.copy(id = activityId)
+                ctx.status(201)
+                ctx.json(savedActivity)
+            }
+        } else {
+            throw UserNotFoundException("User with id $userId not found")
+        }
+    }
+
+    /**
+     * Updates an existing activity for a specific user.
+     * 
+     * The updated activity data should be provided in the request body as JSON.
+     * Returns the updated activity and HTTP status 200 on successful update.
+     * 
+     * @param ctx Javalin context containing the HTTP request and response
+     * The user ID should be provided as a path parameter: `{user-id}`
+     * Expected query parameter: `activityId` - the ID of the activity to update
+     * @throws UserNotFoundException if the user with the specified ID is not found
+     * @throws ActivityNotFoundException if the activity is not found or doesn't belong to the user
+     */
+    fun updateActivityByUserId(ctx: Context) {
+        val userId = ctx.pathParam("user-id").toInt()
+        val activityId = ctx.queryParam("activityId")?.toInt() 
+            ?: throw IllegalArgumentException("activityId query parameter is required")
+        
+        val user = userDao.findById(userId)
+        if (user != null) {
+            val existingActivity = activityDAO.findByActivityId(activityId)
+            if (existingActivity != null && existingActivity.userId == userId) {
+                val activityUpdates = jsonToObject<Activity>(ctx.body())
+                val activityWithUserId = activityUpdates.copy(userId = userId)
+                val updatedCount = activityDAO.updateByActivityId(activityId, activityWithUserId)
+                if (updatedCount > 0) {
+                    val updatedActivity = activityDAO.findByActivityId(activityId)
+                    if (updatedActivity != null) {
+                        ctx.status(200)
+                        ctx.json(updatedActivity)
+                    }
+                } else {
+                    throw ActivityNotFoundException("Failed to update activity with id $activityId")
+                }
+            } else {
+                throw ActivityNotFoundException("Activity with id $activityId not found for user $userId")
+            }
+        } else {
+            throw UserNotFoundException("User with id $userId not found")
         }
     }
 }
