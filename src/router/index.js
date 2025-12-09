@@ -31,6 +31,18 @@ const routes = [
     name: 'Stats',
     component: () => import('@/views/UserStats.vue'),
     meta: { requiresAuth: true }
+  },
+  {
+    path: '/plan',
+    name: 'Plan',
+    component: () => import('@/views/Plan.vue'),
+    meta: { requiresAuth: true }
+  },
+  {
+    path: '/leaderboard',
+    name: 'Leaderboard',
+    component: () => import('@/views/Leaderboard.vue'),
+    meta: { requiresAuth: true }
   }
 ]
 
