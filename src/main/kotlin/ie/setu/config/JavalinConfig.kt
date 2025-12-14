@@ -98,7 +98,7 @@ class JavalinConfig {
                     post(ActivityController::addActivity)
                     path("/{activity-id}") {
                         get(ActivityController::getActivityById)
-                        put(ActivityController::updateActivity)
+                        patch(ActivityController::updateActivity)
                         delete(ActivityController::deleteActivityById)
                     }
                 }
