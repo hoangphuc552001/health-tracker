@@ -15,6 +15,8 @@ tags:
     description: User CRUD and lookup
   - name: Activities
     description: Activity CRUD and lookup
+  - name: User Activities
+    description: Activity management for specific users
   - name: Auth
     description: Authentication (signup, login, logout)
 
@@ -562,7 +564,7 @@ paths:
 
   /api/v1/users/{user-id}/activities:
     get:
-      tags: [Activities]
+      tags: [User Activities]
       summary: Get activities by user ID
       operationId: getActivitiesByUserId
       parameters:
@@ -598,14 +600,21 @@ paths:
         '500':
           $ref: '#/components/responses/ServerError'
     delete:
-      tags: [Activities]
-      summary: Delete all activities for a user
-      operationId: deleteAllActivitiesByUserId
+      tags: [User Activities]
+      summary: Delete a specific activity for a user
+      operationId: deleteActivityByUserId
       parameters:
         - $ref: '#/components/parameters/UserIdPath'
+        - in: query
+          name: activityId
+          required: true
+          description: ID of the activity to delete
+          schema:
+            type: integer
+            example: 10
       responses:
         '204':
-          description: All activities for user deleted
+          description: Activity deleted successfully
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
@@ -613,7 +622,7 @@ paths:
         '500':
           $ref: '#/components/responses/ServerError'
     post:
-      tags: [Activities]
+      tags: [User Activities]
       summary: Create activity for a specific user
       operationId: addActivityByUserId
       parameters:
@@ -677,7 +686,7 @@ paths:
         '500':
           $ref: '#/components/responses/ServerError'
     put:
-      tags: [Activities]
+      tags: [User Activities]
       summary: Update activity for a specific user
       operationId: updateActivityByUserId
       parameters:
