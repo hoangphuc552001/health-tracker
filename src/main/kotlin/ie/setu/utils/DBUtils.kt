@@ -1,8 +1,11 @@
 package ie.setu.utils
 
 import ie.setu.domain.Activity
+import ie.setu.domain.Goal
+import ie.setu.domain.GoalStatus
 import ie.setu.domain.User
 import ie.setu.model.Activities
+import ie.setu.model.Goals
 import ie.setu.model.Users
 import org.jetbrains.exposed.sql.ResultRow
 
@@ -38,4 +41,22 @@ fun mapToActivity(it: ResultRow) = Activity(
     notes = it[Activities.notes],
     createdAt = it[Activities.createdAt],
     updatedAt = it[Activities.updatedAt]
+)
+
+fun mapToGoal(it: ResultRow) = Goal(
+    id = it[Goals.id],
+    userId = it[Goals.userId],
+    name = it[Goals.name],
+    description = it[Goals.description],
+    startDate = it[Goals.startDate],
+    endDate = it[Goals.endDate],
+    minDistanceKm = it[Goals.minDistanceKm],
+    minDurationMin = it[Goals.minDurationMin],
+    minCalories = it[Goals.minCalories],
+    minActivityCount = it[Goals.minActivityCount],
+    status = GoalStatus.valueOf(it[Goals.status]),
+    completedAt = it[Goals.completedAt],
+    createdByUserId = it[Goals.createdByUserId],
+    createdAt = it[Goals.createdAt],
+    updatedAt = it[Goals.updatedAt]
 )

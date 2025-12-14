@@ -4,26 +4,6 @@ import io.javalin.http.Context
 import io.javalin.http.ExceptionHandler
 import org.slf4j.LoggerFactory
 
-/**
- * Global exception handler for the application.
- * 
- * This class provides centralized exception handling for all custom exceptions
- * and generic exceptions. Each handler method returns an [ExceptionHandler] that
- * formats the error response appropriately with status codes and error messages.
- * 
- * Handled exceptions:
- * - [UserNotFoundException] - Returns 404 with user not found message
- * - [ActivityNotFoundException] - Returns 404 with activity not found message
- * - [ValidationException] - Returns 400 with validation error message
- * - [Exception] - Returns 500 with generic error message
- * 
- * All error responses include:
- * - Error type/code
- * - Error message
- * - Timestamp
- * 
- * @property logger Logger instance for exception logging
- */
 class GlobalExceptionHandler {
     
     private val logger = LoggerFactory.getLogger(GlobalExceptionHandler::class.java)
@@ -64,6 +44,17 @@ class GlobalExceptionHandler {
             logger.warn("Activity not found: ${exception.message}")
             ctx.status(404).json(mapOf(
                 "error" to "Activity not found",
+                "message" to exception.message,
+                "timestamp" to System.currentTimeMillis()
+            ))
+        }
+    }
+
+    fun handleGoalNotFoundException(): ExceptionHandler<GoalNotFoundException> {
+        return ExceptionHandler { exception: GoalNotFoundException, ctx: Context ->
+            logger.warn("Goal not found: ${exception.message}")
+            ctx.status(404).json(mapOf(
+                "error" to "Goal not found",
                 "message" to exception.message,
                 "timestamp" to System.currentTimeMillis()
             ))

@@ -3,6 +3,8 @@ package ie.setu.config
 import ie.setu.controller.UserController
 import ie.setu.controller.ActivityController
 import ie.setu.controller.AuthController
+import ie.setu.controller.GoalController
+import ie.setu.exception.GoalNotFoundException
 import ie.setu.dto.response.ApiResponseDto
 import ie.setu.exception.ActivityNotFoundException
 import ie.setu.exception.GlobalExceptionHandler
@@ -91,6 +93,10 @@ class JavalinConfig {
                             post(ActivityController::addActivityByUserId)
                             put(ActivityController::updateActivityByUserId)
                         }
+                        path("/goals") {
+                            get(GoalController::getGoalsByUserId)
+                            post(GoalController::addGoalForUser)
+                        }
                     }
                 }
                 path("/activities") {
@@ -100,6 +106,24 @@ class JavalinConfig {
                         get(ActivityController::getActivityById)
                         put(ActivityController::updateActivity)
                         delete(ActivityController::deleteActivityById)
+                    }
+                }
+                path("/goals") {
+                    get(GoalController::getAllGoals)
+                    post(GoalController::addGoal)
+                    post("/evaluate-expired", GoalController::evaluateExpiredGoals)
+                    path("/{goal-id}") {
+                        get(GoalController::getGoalById)
+                        put(GoalController::updateGoal)
+                        delete(GoalController::deleteGoal)
+                        post("/cancel", GoalController::cancelGoal)
+                        get("/progress", GoalController::getGoalProgress)
+                        post("/evaluate", GoalController::evaluateGoal)
+                        path("/activities") {
+                            get(GoalController::getGoalActivities)
+                            post(GoalController::linkActivityToGoal)
+                            delete("/{activity-id}", GoalController::unlinkActivityFromGoal)
+                        }
                     }
                 }
             }
@@ -185,6 +209,7 @@ class JavalinConfig {
         }
         exception(UserNotFoundException::class.java, exceptionHandler.handleUserNotFoundException())
         exception(ActivityNotFoundException::class.java, exceptionHandler.handleActivityNotFoundException())
+        exception(GoalNotFoundException::class.java, exceptionHandler.handleGoalNotFoundException())
         exception(ValidationException::class.java, exceptionHandler.handleValidationException())
         exception(Exception::class.java, exceptionHandler.handleGenericException())
     }

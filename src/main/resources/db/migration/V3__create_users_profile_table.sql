@@ -5,7 +5,6 @@ CREATE TABLE IF NOT EXISTS user_profiles (
     height_cm          NUMERIC(5,2),
     weight_kg          NUMERIC(5,2),
 
---     preferred_unit support switching between metric(km/h) and imperial unit(mph)
     preferred_unit     VARCHAR(20) NOT NULL DEFAULT 'METRIC' CHECK (preferred_unit IN ('METRIC', 'IMPERIAL')),
     timezone           VARCHAR(100) DEFAULT 'UTC',
     country            VARCHAR(100),
