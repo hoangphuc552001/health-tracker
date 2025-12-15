@@ -12,12 +12,7 @@
         </select>
 
       </div>
-      <div v-if="loading" class="text-center py-5">
-        <div class="spinner-border text-primary" role="status">
-          <span class="visually-hidden">Loading...</span>
-        </div>
-      </div>
-      <div v-else-if="filteredActivities.length === 0" class="text-center py-5 text-muted">
+      <div v-if="filteredActivities.length === 0" class="text-center py-5 text-muted">
         <i class="bi bi-activity fs-1 d-block mb-3"></i>
         <p>No activities found.</p>
       </div>
@@ -71,10 +66,6 @@ const props = defineProps({
   activities: {
     type: Array,
     default: () => []
-  },
-  loading: {
-    type: Boolean,
-    default: false
   }
 })
 
