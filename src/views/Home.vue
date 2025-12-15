@@ -12,7 +12,6 @@
         <div class="col-md-6">
           <MyActivities
               :activities="activities"
-              :loading="loading"
               @delete-activity="deleteActivity"
           />
         </div>
@@ -243,7 +242,6 @@ const authStore = useAuthStore()
 const userId = computed(() => authStore.user?.id || 1)
 
 const activities = ref([])
-const loading = ref(false)
 const submitting = ref(false)
 const error = ref('')
 const activityModalRef = ref(null)
@@ -336,8 +334,6 @@ async function submitActivity() {
 }
 
 async function fetchActivities() {
-  loading.value = true
-
   try {
     const result = await makeRequest(
         `/users/${userId.value}/activities`,
@@ -351,8 +347,8 @@ async function fetchActivities() {
     if (result.success) {
       activities.value = result.data || []
     }
-  } finally {
-    loading.value = false
+  }catch (err) {
+    console.error('Error fetching activities:', err)
   }
 }
 
