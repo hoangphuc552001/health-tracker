@@ -2,16 +2,11 @@
   <div class="container mt-5">
     <div class="row">
       <div class="col-md-8 mx-auto">
-        <h1 class="mb-4">My Profile</h1>
+        <h1 class="mb-4">
+          <i class="bi bi-person-circle me-2"></i>
+          My Profile</h1>
 
-        <div v-if="loading" class="text-center py-5">
-          <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Loading...</span>
-          </div>
-          <p class="mt-3">Loading profile...</p>
-        </div>
-
-        <div v-if="error && !loading" class="alert alert-danger" role="alert">
+        <div v-if="error" class="alert alert-danger" role="alert">
           {{ error }}
         </div>
 
@@ -19,7 +14,7 @@
           {{ successMessage }}
         </div>
 
-        <div v-if="!loading" class="card shadow p-3 mb-5 bg-body rounded">
+        <div class="card shadow p-3 mb-5 bg-body rounded">
           <div class="card-body">
             <div class="profile-field">
               <div class="row">
@@ -87,8 +82,7 @@
                   <label class="form-label">Location</label>
                 </div>
                 <div class="col-10">
-                  <input type="text" class="form-control" v-model="profileData.location"
-                         placeholder="America/Los_Angeles"/>
+                  <input type="text" class="form-control" v-model="profileData.location"/>
                 </div>
               </div>
             </div>
@@ -171,13 +165,11 @@ const profileData = ref({
   heartRate: ''
 })
 
-const loading = ref(false)
 const updating = ref(false)
 const error = ref(null)
 const successMessage = ref(null)
 
 const fetchUserProfile = async () => {
-  loading.value = true
   error.value = null
   try {
     const result = await userService.getMe(authStore.token.value)
@@ -204,8 +196,6 @@ const fetchUserProfile = async () => {
   } catch (err) {
     error.value = 'An error occurred while fetching profile'
     console.error('Error fetching user profile:', err)
-  } finally {
-    loading.value = false
   }
 }
 
@@ -231,13 +221,10 @@ const saveProfile = async () => {
       primaryClub: profileData.value.primaryClub,
       profileBio: profileData.value.bio
     }
-
     const result = await userService.updateUser(authStore.token.value, updateData)
-    
     if (result.success) {
       successMessage.value = 'Profile updated successfully!'
       await fetchUserProfile()
-      
       setTimeout(() => {
         successMessage.value = null
       }, 3000)
@@ -264,10 +251,5 @@ const saveProfile = async () => {
   font-weight: 500;
   color: #666;
   padding-top: 8px;
-}
-
-.card {
-  border: none;
-  border-radius: 8px;
 }
 </style>
