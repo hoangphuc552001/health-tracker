@@ -1,8 +1,10 @@
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL + '/api/v1'
+import { makeRequest } from '@/utils/httpUtils'
+
 export const authService = {
   async login(email, password) {
-    try {
-      const response = await fetch(`${API_BASE_URL}/auth/login`, {
+    return makeRequest(
+      '/auth/login',
+      {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -11,32 +13,15 @@ export const authService = {
           email,
           password
         })
-      })
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        return {
-          success: false,
-          message: data.message || 'Login failed'
-        }
-      }
-
-      return {
-        success: true,
-        data: data
-      }
-    } catch (error) {
-      return {
-        success: false,
-        message: error.message || 'Network error occurred'
-      }
-    }
+      },
+      'Login failed'
+    )
   },
 
   async signup(email, password, name) {
-    try {
-      const response = await fetch(`${API_BASE_URL}/auth/signup`, {
+    return makeRequest(
+      '/auth/signup',
+      {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -46,26 +31,8 @@ export const authService = {
           password,
           name
         })
-      })
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        return {
-          success: false,
-          message: data.message || 'Signup failed'
-        }
-      }
-
-      return {
-        success: true,
-        data: data
-      }
-    } catch (error) {
-      return {
-        success: false,
-        message: error.message || 'Network error occurred'
-      }
-    }
+      },
+      'Signup failed'
+    )
   }
 }
