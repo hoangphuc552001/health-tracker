@@ -1,4 +1,4 @@
-import { API_BASE_URL } from './constants'
+import { API_BASE_URL } from './constantsUtils.js'
 
 export const makeRequest = async (url, options = {}, defaultErrorMessage = 'Request failed') => {
   try {
