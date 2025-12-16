@@ -5,7 +5,7 @@
         <div class="card shadow mt-5">
           <div class="card-body p-4">
             <h2 class="card-title text-center mb-4">
-              <i class="fa-solid fa-house"></i> Login
+              <i class="bi bi-box-arrow-in-right me-2"></i>Login
             </h2>
             <form @submit.prevent="handleLogin">
               <div class="mb-3">
