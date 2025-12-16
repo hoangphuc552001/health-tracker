@@ -739,6 +739,88 @@ paths:
         '500':
           $ref: '#/components/responses/ServerError'
 
+  /api/v1/users/{user-id}/activities/stats:
+    get:
+      tags: [User Activities]
+      summary: Get aggregated activity statistics for a user
+      operationId: getActivityStatsByUserId
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      responses:
+        '200':
+          description: Activity statistics for the user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivityStats'
+              examples:
+                sample:
+                  value:
+                    totalActivity: 25
+                    totalDistance: 150.5
+                    totalDuration: 1200.0
+                    avgPace: 5.3
+                    totalCalories: 8500
+                    avgHeartRate: 142.5
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v1/users/{user-id}/activities/timeline:
+    get:
+      tags: [User Activities]
+      summary: Get activity timeline data for chart visualization
+      operationId: getActivityTimelineByUserId
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+        - in: query
+          name: startDate
+          required: true
+          description: Start date of the range (inclusive) in yyyy-MM-dd format
+          schema:
+            type: string
+            format: date
+            example: "2024-01-01"
+        - in: query
+          name: endDate
+          required: true
+          description: End date of the range (inclusive) in yyyy-MM-dd format
+          schema:
+            type: string
+            format: date
+            example: "2024-01-31"
+      responses:
+        '200':
+          description: Activity timeline data grouped by date
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ActivityTimelineItem'
+              examples:
+                sample:
+                  value:
+                    - date: "2024-01-01"
+                      totalActivities: 2
+                    - date: "2024-01-05"
+                      totalActivities: 1
+                    - date: "2024-01-10"
+                      totalActivities: 3
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
 components:
   securitySchemes:
     BearerAuth:
@@ -1101,3 +1183,49 @@ components:
           type: integer
           format: int64
           example: 1
+    ActivityStats:
+      type: object
+      description: Aggregated activity statistics for a user
+      properties:
+        totalActivity:
+          type: integer
+          description: Total number of activities
+          example: 25
+        totalDistance:
+          type: number
+          format: double
+          description: Total distance in kilometers
+          example: 150.5
+        totalDuration:
+          type: number
+          format: double
+          description: Total duration in minutes
+          example: 1200.0
+        avgPace:
+          type: number
+          format: double
+          description: Average pace in minutes per kilometer
+          example: 5.3
+        totalCalories:
+          type: integer
+          description: Total calories burned
+          example: 8500
+        avgHeartRate:
+          type: number
+          format: double
+          description: Average heart rate across all activities
+          example: 142.5
+    ActivityTimelineItem:
+      type: object
+      description: Activity count for a specific date
+      required: [date, totalActivities]
+      properties:
+        date:
+          type: string
+          format: date
+          description: Date in yyyy-MM-dd format
+          example: "2024-01-01"
+        totalActivities:
+          type: integer
+          description: Number of activities on this date
+          example: 2
