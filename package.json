@@ -13,6 +13,8 @@
     "start": "serve -s dist -l 8080"
   },
   "dependencies": {
+    "bootstrap": "^5.3.8",
+    "bootstrap-icons": "^1.13.1",
     "chart.js": "^4.5.1",
     "serve": "^14.2.3",
     "vue": "^3.5.22",
