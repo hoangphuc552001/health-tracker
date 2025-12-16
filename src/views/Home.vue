@@ -40,7 +40,6 @@
                       type="text"
                       class="form-control"
                       v-model="activityForm.description"
-                      placeholder="e.g., Morning 5K Run"
                       required
                   />
                 </div>
@@ -55,7 +54,6 @@
                     <option value="Walking">Walking</option>
                     <option value="Gym">Gym</option>
                     <option value="Yoga">Yoga</option>
-                    <option value="HIIT">HIIT</option>
                     <option value="Other">Other</option>
                   </select>
                 </div>
@@ -77,7 +75,6 @@
                       class="form-control"
                       v-model.number="activityForm.duration"
                       min="1"
-                      placeholder="30"
                       required
                   />
                 </div>
@@ -89,7 +86,6 @@
                       class="form-control"
                       v-model.number="activityForm.calories"
                       min="0"
-                      placeholder="350"
                       required
                   />
                 </div>
@@ -102,7 +98,6 @@
                       class="form-control"
                       v-model.number="activityForm.distanceKm"
                       min="0"
-                      placeholder="5.2"
                   />
                 </div>
 
@@ -114,7 +109,6 @@
                       class="form-control"
                       v-model.number="activityForm.paceMinPerKm"
                       min="0"
-                      placeholder="5.77"
                   />
                 </div>
 
@@ -125,7 +119,6 @@
                       class="form-control"
                       v-model.number="activityForm.elevationGainM"
                       min="0"
-                      placeholder="45"
                   />
                 </div>
 
@@ -137,7 +130,6 @@
                       v-model.number="activityForm.averageHeartRate"
                       min="0"
                       max="250"
-                      placeholder="145"
                   />
                 </div>
 
@@ -149,7 +141,6 @@
                       v-model.number="activityForm.maxHeartRate"
                       min="0"
                       max="250"
-                      placeholder="165"
                   />
                 </div>
 
@@ -161,7 +152,6 @@
                       v-model.number="activityForm.perceivedEffort"
                       min="1"
                       max="10"
-                      placeholder="7"
                   />
                 </div>
 
@@ -185,7 +175,6 @@
                       step="0.1"
                       class="form-control"
                       v-model.number="activityForm.temperatureC"
-                      placeholder="15.5"
                   />
                 </div>
 
@@ -195,7 +184,6 @@
                       type="text"
                       class="form-control"
                       v-model="activityForm.location"
-                      placeholder="e.g., Central Park"
                   />
                 </div>
 
@@ -205,7 +193,6 @@
                       class="form-control"
                       v-model="activityForm.notes"
                       rows="3"
-                      placeholder="How did you feel? Any observations?"
                   ></textarea>
                 </div>
               </div>
@@ -235,8 +222,8 @@
 import {ref, computed, onMounted} from 'vue'
 import {makeRequest, createAuthHeaders} from '@/utils/httpUtils'
 import {useAuthStore} from '@/stores/auth'
-import ActivityCalendar from '@/components/ActivityCalendar.vue'
-import MyActivities from '@/components/MyActivities.vue'
+import ActivityCalendar from "@/components/activity/ActivityCalendar.vue";
+import MyActivities from "@/components/activity/MyActivities.vue";
 
 const authStore = useAuthStore()
 const userId = computed(() => authStore.user?.id || 1)
