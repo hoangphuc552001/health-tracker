@@ -90,6 +90,8 @@ class JavalinConfig {
                             delete(ActivityController::deleteActivityByUserId)
                             post(ActivityController::addActivityByUserId)
                             put(ActivityController::updateActivityByUserId)
+                            get("/stats", ActivityController::getActivityStatsByUserId)
+                            get("/timeline", ActivityController::getActivityTimelineByUserId)
                         }
                     }
                 }
