@@ -83,6 +83,28 @@ export const activityService = {
       },
       'Failed to delete activity'
     )
+  },
+
+  async getActivityStats(userId, token) {
+    return makeRequest(
+      `/users/${userId}/activities/stats`,
+      {
+        method: 'GET',
+        headers: createAuthHeaders(token, false)
+      },
+      'Failed to fetch activity stats'
+    )
+  },
+
+  async getActivityTimeline(userId, token, startDate, endDate) {
+    return makeRequest(
+      `/users/${userId}/activities/timeline?startDate=${startDate}&endDate=${endDate}`,
+      {
+        method: 'GET',
+        headers: createAuthHeaders(token, false)
+      },
+      'Failed to fetch activity timeline'
+    )
   }
 }
 
