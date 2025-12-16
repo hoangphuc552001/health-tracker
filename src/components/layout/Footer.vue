@@ -7,7 +7,8 @@
         </div>
         <div class="col-md-6 text-md-end">
           <p class="mb-0">
-            <i class="fas fa-copyright me-1"></i>
+            <i class="bi bi-heart-fill text-danger"></i>
+            &nbsp; &copy;
             2025 Agile Software Development. All rights reserved.
           </p>
         </div>
