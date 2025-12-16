@@ -10,12 +10,10 @@
           <i class="bi bi-chevron-right"></i>
         </button>
       </div>
-
       <div class="calendar-grid">
         <div v-for="day in ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']" :key="day">
           {{ day }}
         </div>
-
         <div
             v-for="(date, i) in dates"
             :key="i"
@@ -30,7 +28,6 @@
     </div>
   </div>
 </template>
-
 <script setup>
 import {ref, computed} from 'vue'
 
