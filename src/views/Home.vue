@@ -12,6 +12,7 @@
         <div class="col-md-6">
           <MyActivities
               :activities="activities"
+              @edit-activity="editActivity"
               @delete-activity="deleteActivity"
           />
         </div>
@@ -28,7 +29,7 @@
       <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">Add Activity</h5>
+            <h5 class="modal-title">{{ editingActivityId ? 'Edit Activity' : 'Add Activity' }}</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
           </div>
           <div class="modal-body">
@@ -40,7 +41,6 @@
                       type="text"
                       class="form-control"
                       v-model="activityForm.description"
-                      placeholder="e.g., Morning 5K Run"
                       required
                   />
                 </div>
@@ -55,7 +55,6 @@
                     <option value="Walking">Walking</option>
                     <option value="Gym">Gym</option>
                     <option value="Yoga">Yoga</option>
-                    <option value="HIIT">HIIT</option>
                     <option value="Other">Other</option>
                   </select>
                 </div>
@@ -77,7 +76,6 @@
                       class="form-control"
                       v-model.number="activityForm.duration"
                       min="1"
-                      placeholder="30"
                       required
                   />
                 </div>
@@ -89,7 +87,6 @@
                       class="form-control"
                       v-model.number="activityForm.calories"
                       min="0"
-                      placeholder="350"
                       required
                   />
                 </div>
@@ -102,7 +99,6 @@
                       class="form-control"
                       v-model.number="activityForm.distanceKm"
                       min="0"
-                      placeholder="5.2"
                   />
                 </div>
 
@@ -114,7 +110,6 @@
                       class="form-control"
                       v-model.number="activityForm.paceMinPerKm"
                       min="0"
-                      placeholder="5.77"
                   />
                 </div>
 
@@ -125,7 +120,6 @@
                       class="form-control"
                       v-model.number="activityForm.elevationGainM"
                       min="0"
-                      placeholder="45"
                   />
                 </div>
 
@@ -137,7 +131,6 @@
                       v-model.number="activityForm.averageHeartRate"
                       min="0"
                       max="250"
-                      placeholder="145"
                   />
                 </div>
 
@@ -149,7 +142,6 @@
                       v-model.number="activityForm.maxHeartRate"
                       min="0"
                       max="250"
-                      placeholder="165"
                   />
                 </div>
 
@@ -161,7 +153,6 @@
                       v-model.number="activityForm.perceivedEffort"
                       min="1"
                       max="10"
-                      placeholder="7"
                   />
                 </div>
 
@@ -185,7 +176,6 @@
                       step="0.1"
                       class="form-control"
                       v-model.number="activityForm.temperatureC"
-                      placeholder="15.5"
                   />
                 </div>
 
@@ -195,7 +185,6 @@
                       type="text"
                       class="form-control"
                       v-model="activityForm.location"
-                      placeholder="e.g., Central Park"
                   />
                 </div>
 
@@ -205,7 +194,6 @@
                       class="form-control"
                       v-model="activityForm.notes"
                       rows="3"
-                      placeholder="How did you feel? Any observations?"
                   ></textarea>
                 </div>
               </div>
@@ -220,7 +208,7 @@
                 </button>
                 <button type="submit" class="btn btn-primary" :disabled="submitting">
                   <span v-if="submitting" class="spinner-border spinner-border-sm me-2"></span>
-                  {{ submitting ? 'Saving...' : 'Save Activity' }}
+                  {{ submitting ? 'Saving...' : (editingActivityId ? 'Update Activity' : 'Save Activity') }}
                 </button>
               </div>
             </form>
@@ -233,10 +221,10 @@
 
 <script setup>
 import {ref, computed, onMounted} from 'vue'
-import {makeRequest, createAuthHeaders} from '@/utils/httpUtils'
 import {useAuthStore} from '@/stores/auth'
-import ActivityCalendar from '@/components/ActivityCalendar.vue'
-import MyActivities from '@/components/MyActivities.vue'
+import {activityService} from '@/services/activityService'
+import ActivityCalendar from "@/components/activity/ActivityCalendar.vue";
+import MyActivities from "@/components/activity/MyActivities.vue";
 
 const authStore = useAuthStore()
 const userId = computed(() => authStore.user?.id || 1)
@@ -245,6 +233,7 @@ const activities = ref([])
 const submitting = ref(false)
 const error = ref('')
 const activityModalRef = ref(null)
+const editingActivityId = ref(null)
 
 const activityForm = ref({
   description: '',
@@ -265,6 +254,9 @@ const activityForm = ref({
 })
 
 function openActivityModal(date) {
+  editingActivityId.value = null
+  resetForm()
+  
   const datetime = new Date(date)
   datetime.setHours(new Date().getHours())
   datetime.setMinutes(new Date().getMinutes())
@@ -279,43 +271,62 @@ function openActivityModal(date) {
   }
 }
 
+function editActivity(activity) {
+  editingActivityId.value = activity.id
+  
+  activityForm.value = {
+    description: activity.description || '',
+    duration: activity.duration || null,
+    calories: activity.calories || null,
+    started: activity.started ? new Date(activity.started).toISOString().slice(0, 16) : '',
+    activityType: activity.activityType || '',
+    distanceKm: activity.distanceKm || null,
+    paceMinPerKm: activity.paceMinPerKm || null,
+    elevationGainM: activity.elevationGainM || null,
+    averageHeartRate: activity.averageHeartRate || null,
+    maxHeartRate: activity.maxHeartRate || null,
+    perceivedEffort: activity.perceivedEffort || null,
+    weatherCondition: activity.weatherCondition || '',
+    temperatureC: activity.temperatureC || null,
+    location: activity.location || '',
+    notes: activity.notes || ''
+  }
+  
+  error.value = ''
+
+  const modalElement = activityModalRef.value
+  if (modalElement) {
+    const bsModal = new window.bootstrap.Modal(modalElement)
+    bsModal.show()
+  }
+}
+
 async function submitActivity() {
   submitting.value = true
   error.value = ''
 
   try {
-    const payload = {
-      description: activityForm.value.description,
-      duration: activityForm.value.duration,
-      calories: activityForm.value.calories,
-      started: new Date(activityForm.value.started).toISOString(),
-      activityType: activityForm.value.activityType
+    let result
+    
+    if (editingActivityId.value) {
+      result = await activityService.updateActivity(
+        userId.value,
+        authStore.token.value,
+        editingActivityId.value,
+        activityForm.value
+      )
+    } else {
+      result = await activityService.createActivity(
+        userId.value,
+        authStore.token.value,
+        activityForm.value
+      )
     }
-
-    if (activityForm.value.distanceKm) payload.distanceKm = activityForm.value.distanceKm
-    if (activityForm.value.paceMinPerKm) payload.paceMinPerKm = activityForm.value.paceMinPerKm
-    if (activityForm.value.elevationGainM) payload.elevationGainM = activityForm.value.elevationGainM
-    if (activityForm.value.averageHeartRate) payload.averageHeartRate = activityForm.value.averageHeartRate
-    if (activityForm.value.maxHeartRate) payload.maxHeartRate = activityForm.value.maxHeartRate
-    if (activityForm.value.perceivedEffort) payload.perceivedEffort = activityForm.value.perceivedEffort
-    if (activityForm.value.weatherCondition) payload.weatherCondition = activityForm.value.weatherCondition
-    if (activityForm.value.temperatureC !== null) payload.temperatureC = activityForm.value.temperatureC
-    if (activityForm.value.location) payload.location = activityForm.value.location
-    if (activityForm.value.notes) payload.notes = activityForm.value.notes
-
-    const result = await makeRequest(
-        `/users/${userId.value}/activities`,
-        {
-          method: 'POST',
-          headers: createAuthHeaders(authStore.token.value, true),
-          body: JSON.stringify(payload)
-        },
-        'Failed to create activity'
-    )
 
     if (result.success) {
       await fetchActivities()
       resetForm()
+      editingActivityId.value = null
       const modalElement = activityModalRef.value
       if (modalElement) {
         const bsModal = window.bootstrap.Modal.getInstance(modalElement)
@@ -335,19 +346,15 @@ async function submitActivity() {
 
 async function fetchActivities() {
   try {
-    const result = await makeRequest(
-        `/users/${userId.value}/activities`,
-        {
-          method: 'GET',
-          headers: createAuthHeaders(authStore.token.value, false)
-        },
-        'Failed to fetch activities'
+    const result = await activityService.fetchActivities(
+      userId.value,
+      authStore.token.value
     )
 
     if (result.success) {
       activities.value = result.data || []
     }
-  }catch (err) {
+  } catch (err) {
     console.error('Error fetching activities:', err)
   }
 }
@@ -357,13 +364,10 @@ async function deleteActivity(activityId) {
     return
   }
 
-  const result = await makeRequest(
-      `/users/${userId.value}/activities?activityId=${activityId}`,
-      {
-        method: 'DELETE',
-        headers: createAuthHeaders(authStore.token.value, false)
-      },
-      'Failed to delete activity'
+  const result = await activityService.deleteActivity(
+    userId.value,
+    authStore.token.value,
+    activityId
   )
 
   if (result.success) {
