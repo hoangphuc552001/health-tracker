@@ -4,7 +4,7 @@
       <ul class="nav flex-column">
         <li class="nav-item">
           <router-link to="/profile" class="nav-link" active-class="active">
-            <i class="fa-solid fa-user me-2"></i>
+            <i class="bi bi-person-circle me-2"></i>
             My Profile
           </router-link>
         </li>
