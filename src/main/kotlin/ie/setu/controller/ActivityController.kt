@@ -253,4 +253,49 @@ object ActivityController {
             throw UserNotFoundException("User with id $userId not found")
         }
     }
+
+    /**
+     * Retrieves activity statistics for a specific user.
+     *
+     * @param ctx Javalin context containing the HTTP request and response
+     * The user ID should be provided as a path parameter: `{user-id}`
+     * @throws UserNotFoundException if the user with the specified ID is not found
+     * @return Returns activity statistics such as total activities, total duration, and total calories
+     */
+    fun getActivityStatsByUserId(ctx: Context) {
+        val userId = ctx.pathParam("user-id").toInt()
+        val user = userDao.findById(userId)
+        if (user != null) {
+            val stats = activityDAO.getStatsByUser(userId)
+            ctx.status(200)
+            ctx.json(stats)
+        } else {
+            throw UserNotFoundException("User with id $userId not found")
+        }
+    }
+
+    /**
+     * Retrieves activity timeline for a specific user within a date range.
+     *
+     * @param ctx Javalin context containing the HTTP request and response
+     * The user ID should be provided as a path parameter: `{user-id}`
+     * Expected query parameters: `startDate` and `endDate` in ISO format (e.g., "2024-01-01")
+     * @throws UserNotFoundException if the user with the specified ID is not found
+     * @return Returns a list of activity timeline data within the specified date range
+     */
+    fun getActivityTimelineByUserId(ctx: Context) {
+        val userId = ctx.pathParam("user-id").toInt()
+        val user = userDao.findById(userId)
+        if (user != null) {
+            val startDate = ctx.queryParam("startDate") 
+                ?: throw IllegalArgumentException("startDate query parameter is required")
+            val endDate = ctx.queryParam("endDate")
+                ?: throw IllegalArgumentException("endDate query parameter is required")
+            val timeline = activityDAO.getActivityTimelineByUserId(userId, startDate, endDate)
+            ctx.status(200)
+            ctx.json(timeline)
+        } else {
+            throw UserNotFoundException("User with id $userId not found")
+        }
+    }
 }
