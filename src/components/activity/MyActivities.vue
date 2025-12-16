@@ -20,9 +20,14 @@
                 {{ formatDate(activity.started) }}
               </small>
             </div>
-            <button class="btn btn-sm btn-outline-danger" @click="handleDelete(activity.id)">
-              <i class="bi bi-trash"></i>
-            </button>
+            <div class="d-flex gap-2">
+              <button class="btn btn-sm btn-outline-primary" @click="handleEdit(activity)">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <button class="btn btn-sm btn-outline-danger" @click="handleDelete(activity.id)">
+                <i class="bi bi-trash"></i>
+              </button>
+            </div>
           </div>
 
           <div class="activity-stats mt-3">
@@ -63,7 +68,7 @@ const props = defineProps({
   }
 })
 
-const emit = defineEmits(['delete-activity'])
+const emit = defineEmits(['delete-activity', 'edit-activity'])
 
 const activities = computed(() => {
   return props.activities.sort((a, b) => new Date(b.started) - new Date(a.started))
@@ -78,6 +83,10 @@ function formatDate(dateString) {
     hour: '2-digit',
     minute: '2-digit'
   })
+}
+
+function handleEdit(activity) {
+  emit('edit-activity', activity)
 }
 
 function handleDelete(activityId) {
