@@ -4,6 +4,11 @@ import io.javalin.http.Context
 import io.javalin.http.ExceptionHandler
 import org.slf4j.LoggerFactory
 
+/**
+ * Global exception handler
+ *
+ * @constructor Create empty Global exception handler
+ */
 class GlobalExceptionHandler {
     
     private val logger = LoggerFactory.getLogger(GlobalExceptionHandler::class.java)
