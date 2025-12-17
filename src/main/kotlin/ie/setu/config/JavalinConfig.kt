@@ -92,6 +92,8 @@ class JavalinConfig {
                             delete(ActivityController::deleteActivityByUserId)
                             post(ActivityController::addActivityByUserId)
                             put(ActivityController::updateActivityByUserId)
+                            get("/stats", ActivityController::getActivityStatsByUserId)
+                            get("/timeline", ActivityController::getActivityTimelineByUserId)
                         }
                         path("/goals") {
                             get(GoalController::getGoalsByUserId)
@@ -104,7 +106,7 @@ class JavalinConfig {
                     post(ActivityController::addActivity)
                     path("/{activity-id}") {
                         get(ActivityController::getActivityById)
-                        put(ActivityController::updateActivity)
+                        patch(ActivityController::updateActivity)
                         delete(ActivityController::deleteActivityById)
                     }
                 }
