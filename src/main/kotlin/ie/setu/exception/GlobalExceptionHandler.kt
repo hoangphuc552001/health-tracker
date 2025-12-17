@@ -50,11 +50,11 @@ class GlobalExceptionHandler {
         }
     }
 
-    fun handleGoalNotFoundException(): ExceptionHandler<PlanNotFoundException> {
+    fun handlePlanNotFoundException(): ExceptionHandler<PlanNotFoundException> {
         return ExceptionHandler { exception: PlanNotFoundException, ctx: Context ->
-            logger.warn("Goal not found: ${exception.message}")
+            logger.warn("Plan not found: ${exception.message}")
             ctx.status(404).json(mapOf(
-                "error" to "Goal not found",
+                "error" to "Plan not found",
                 "message" to exception.message,
                 "timestamp" to System.currentTimeMillis()
             ))

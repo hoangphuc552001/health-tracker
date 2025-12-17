@@ -192,7 +192,7 @@ class JavalinConfig {
         }
         exception(UserNotFoundException::class.java, exceptionHandler.handleUserNotFoundException())
         exception(ActivityNotFoundException::class.java, exceptionHandler.handleActivityNotFoundException())
-        exception(PlanNotFoundException::class.java, exceptionHandler.handleGoalNotFoundException())
+        exception(PlanNotFoundException::class.java, exceptionHandler.handlePlanNotFoundException())
         exception(ValidationException::class.java, exceptionHandler.handleValidationException())
         exception(Exception::class.java, exceptionHandler.handleGenericException())
     }
