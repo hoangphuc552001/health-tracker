@@ -54,9 +54,7 @@ data class Activity (
     var routeData: String? = null,
     var splits: String? = null,
     var tags: String? = null,
-    var notes: String? = null,
-    var createdAt: DateTime? = null,
-    var updatedAt: DateTime? = null
+    var notes: String? = null
 ){
     companion object {
         /**

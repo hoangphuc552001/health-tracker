@@ -5,10 +5,8 @@ import ie.setu.domain.repository.ActivityDAO
 import ie.setu.exception.ActivityNotFoundException
 import ie.setu.exception.UserNotFoundException
 import ie.setu.model.repository.UserDAO
-import ie.setu.repository.GoalDAO
 import ie.setu.utils.jsonToObject
 import io.javalin.http.Context
-import org.joda.time.LocalDate
 
 /**
  * Controller object for handling activity-related HTTP requests.
@@ -31,7 +29,6 @@ object ActivityController {
 
     private val activityDAO = ActivityDAO()
     private val userDao = UserDAO()
-    private val goalDAO = GoalDAO()
 
     /**
      * Retrieves all activities from the database.
@@ -78,7 +75,6 @@ object ActivityController {
         val activityId = activityDAO.save(activity)
         if (activityId != null) {
             val savedActivity = activity.copy(id = activityId)
-            linkActivityToMatchingGoals(savedActivity)
             ctx.status(201)
             ctx.json(savedActivity)
         }
@@ -209,24 +205,11 @@ object ActivityController {
             val activityId = activityDAO.save(activityWithUserId)
             if (activityId != null) {
                 val savedActivity = activityWithUserId.copy(id = activityId)
-                linkActivityToMatchingGoals(savedActivity)
                 ctx.status(201)
                 ctx.json(savedActivity)
             }
         } else {
             throw UserNotFoundException("User with id $userId not found")
-        }
-    }
-
-    private fun linkActivityToMatchingGoals(activity: Activity) {
-        val activityDate = LocalDate(activity.started)
-        val matchingGoals = goalDAO.findActiveGoalsForActivityDate(activity.userId, activityDate)
-        for (goal in matchingGoals) {
-            try {
-                goalDAO.linkActivityToGoal(goal.id, activity.id)
-                goalDAO.evaluateAndUpdateGoalStatus(goal.id)
-            } catch (e: Exception) {
-            }
         }
     }
 

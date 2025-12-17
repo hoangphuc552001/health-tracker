@@ -101,8 +101,8 @@ class ActivityDAO {
                 it[splits] = activity.splits
                 it[tags] = activity.tags
                 it[notes] = activity.notes
-                it[createdAt] = activity.createdAt
-                it[updatedAt] = activity.updatedAt
+                it[createdAt] = DateTime.now()
+                it[updatedAt] = DateTime.now()
             } get Activities.id
         }
     }
@@ -160,7 +160,7 @@ class ActivityDAO {
                 it[splits] = activity.splits
                 it[tags] = activity.tags
                 it[notes] = activity.notes
-                it[updatedAt] = activity.updatedAt
+                it[updatedAt] = DateTime.now()
             }
         }
     }

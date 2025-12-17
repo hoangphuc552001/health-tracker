@@ -4,7 +4,7 @@ import org.joda.time.DateTime
 import org.joda.time.LocalDate
 import java.math.BigDecimal
 
-data class Goal(
+data class Plan(
     val id: Int,
     val userId: Int,
     val name: String,
@@ -15,18 +15,11 @@ data class Goal(
     val minDurationMin: BigDecimal?,
     val minCalories: BigDecimal?,
     val minActivityCount: Int?,
-    val status: GoalStatus,
+    val status: String,
     val completedAt: DateTime?,
     val createdByUserId: Int?,
     val createdAt: DateTime?,
     val updatedAt: DateTime?
 )
-
-enum class GoalStatus {
-    ACTIVE,
-    COMPLETED,
-    FAILED,
-    CANCELLED
-}
 
 
