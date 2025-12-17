@@ -3,7 +3,7 @@ package ie.setu.config
 import ie.setu.controller.UserController
 import ie.setu.controller.ActivityController
 import ie.setu.controller.AuthController
-import ie.setu.exception.GoalNotFoundException
+import ie.setu.exception.PlanNotFoundException
 import ie.setu.dto.response.ApiResponseDto
 import ie.setu.exception.ActivityNotFoundException
 import ie.setu.exception.GlobalExceptionHandler
@@ -192,7 +192,7 @@ class JavalinConfig {
         }
         exception(UserNotFoundException::class.java, exceptionHandler.handleUserNotFoundException())
         exception(ActivityNotFoundException::class.java, exceptionHandler.handleActivityNotFoundException())
-        exception(GoalNotFoundException::class.java, exceptionHandler.handleGoalNotFoundException())
+        exception(PlanNotFoundException::class.java, exceptionHandler.handleGoalNotFoundException())
         exception(ValidationException::class.java, exceptionHandler.handleValidationException())
         exception(Exception::class.java, exceptionHandler.handleGenericException())
     }
