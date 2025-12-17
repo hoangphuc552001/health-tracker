@@ -307,7 +307,6 @@ async function submitActivity() {
 
   try {
     let result
-    
     if (editingActivityId.value) {
       result = await activityService.updateActivity(
         userId.value,
@@ -322,7 +321,6 @@ async function submitActivity() {
         activityForm.value
       )
     }
-
     if (result.success) {
       await fetchActivities()
       resetForm()
