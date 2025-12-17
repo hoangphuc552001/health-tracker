@@ -1,10 +1,8 @@
 package ie.setu.utils
 
 import ie.setu.domain.Activity
-import ie.setu.domain.Plan
 import ie.setu.domain.User
 import ie.setu.model.Activities
-import ie.setu.model.Goals
 import ie.setu.model.Users
 import org.jetbrains.exposed.sql.ResultRow
 
