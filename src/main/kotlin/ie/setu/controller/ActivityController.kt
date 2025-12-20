@@ -5,6 +5,7 @@ import ie.setu.domain.repository.ActivityDAO
 import ie.setu.exception.ActivityNotFoundException
 import ie.setu.exception.UserNotFoundException
 import ie.setu.model.repository.UserDAO
+import ie.setu.repository.PlanDAO
 import ie.setu.utils.jsonToObject
 import io.javalin.http.Context
 
@@ -29,6 +30,7 @@ object ActivityController {
 
     private val activityDAO = ActivityDAO()
     private val userDao = UserDAO()
+    private val planDAO = PlanDAO()
 
     /**
      * Retrieves all activities from the database.
@@ -74,9 +76,7 @@ object ActivityController {
         val activity = jsonToObject<Activity>(ctx.body())
         val activityId = activityDAO.save(activity)
         if (activityId != null) {
-            val savedActivity = activity.copy(id = activityId)
             ctx.status(201)
-            ctx.json(savedActivity)
         }
     }
 
@@ -96,17 +96,6 @@ object ActivityController {
         }
     }
 
-    /**
-     * Deletes all activities for a specific user.
-     *
-     * @param ctx Javalin context containing the HTTP request and response
-     * The user ID should be provided as a path parameter: `{user-id}`
-     * Returns HTTP status 204 (No Content) whether activities exist or not (idempotent)
-     */
-    fun deleteAllActivitiesByUserId(ctx: Context) {
-        activityDAO.deleteByUserId(ctx.pathParam("user-id").toInt())
-        ctx.status(204)
-    }
 
     /**
      * Deletes a specific activity for a specific user.
@@ -178,7 +167,6 @@ object ActivityController {
             val updatedActivity = activityDAO.findByActivityId(ctx.pathParam("activity-id").toInt())
             if (updatedActivity != null) {
                 ctx.status(200)
-                ctx.json(updatedActivity)
             }
         } else {
             throw ActivityNotFoundException("Activity with id ${ctx.pathParam("activity-id")} not found")
@@ -205,8 +193,16 @@ object ActivityController {
             val activityId = activityDAO.save(activityWithUserId)
             if (activityId != null) {
                 val savedActivity = activityWithUserId.copy(id = activityId)
+                val activePlans = planDAO.getPlansByUserIdAndStatus(userId, "ACTIVE")
+                for (plan in activePlans) {
+                    if (plan.startDate != null && plan.endDate != null && plan.startDate <= savedActivity.started &&
+                        plan.endDate >= savedActivity.started) {
+                        planDAO.updatePlanStatus(plan.id, "COMPLETED")
+                    }
+                }
                 ctx.status(201)
-                ctx.json(savedActivity)
+            } else {
+                throw ActivityNotFoundException("Failed to create activity for user with id $userId")
             }
         } else {
             throw UserNotFoundException("User with id $userId not found")
@@ -241,7 +237,6 @@ object ActivityController {
                     val updatedActivity = activityDAO.findByActivityId(activityId)
                     if (updatedActivity != null) {
                         ctx.status(200)
-                        ctx.json(updatedActivity)
                     }
                 } else {
                     throw ActivityNotFoundException("Failed to update activity with id $activityId")
@@ -287,7 +282,7 @@ object ActivityController {
         val userId = ctx.pathParam("user-id").toInt()
         val user = userDao.findById(userId)
         if (user != null) {
-            val startDate = ctx.queryParam("startDate") 
+            val startDate = ctx.queryParam("startDate")
                 ?: throw IllegalArgumentException("startDate query parameter is required")
             val endDate = ctx.queryParam("endDate")
                 ?: throw IllegalArgumentException("endDate query parameter is required")

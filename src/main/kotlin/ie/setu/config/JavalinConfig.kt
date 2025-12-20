@@ -98,6 +98,8 @@ class JavalinConfig {
                         path("/plans") {
                             get(PlanController::getPlansByUserId)
                             post(PlanController::assignPlanForUser)
+                            put(PlanController::updatePlanForUser)
+                            delete(PlanController::deletePlanForUser)
                         }
                     }
                 }
