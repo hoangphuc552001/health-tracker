@@ -47,14 +47,12 @@ object AuthController {
             ctx.json(ApiResponseDto.error<String>(e.message ?: "Invalid input"))
             return
         }
-
         val existing = authDao.findAuthByEmail(req.email)
         if (existing != null) {
             ctx.status(500)
             ctx.json(ApiResponseDto.error<String>("Email already in use"))
             return
         }
-
         val passwordHash = BCrypt.hashpw(req.password, BCrypt.gensalt())
         val userId = authDao.createUser(req.name, req.email, passwordHash)
         if (userId == null) {
@@ -62,9 +60,7 @@ object AuthController {
             ctx.json(ApiResponseDto.error<String>("Could not create user"))
             return
         }
-
         runnerMetricsDao.create(userId)
-
         val token = JwtUtils.generateToken(userId, req.email)
         ctx.status(201)
         ctx.json(
