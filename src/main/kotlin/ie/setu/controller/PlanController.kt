@@ -2,6 +2,7 @@ package ie.setu.controller
 
 import ie.setu.domain.Plan
 import ie.setu.dto.response.PlanDtoResp
+import ie.setu.exception.PlanNotFoundException
 import ie.setu.exception.UserNotFoundException
 import ie.setu.model.repository.UserDAO
 import ie.setu.repository.PlanDAO
@@ -70,12 +71,67 @@ object PlanController {
             val planWithUserId = plan.copy(userId = userId)
             val planId = planDAO.save(planWithUserId)
             if (planId != null) {
-                val savedPlan = planWithUserId.copy(id = planId)
                 ctx.status(201)
-                ctx.json(savedPlan)
             }else{
                 ctx.status(500)
                 ctx.json(mapOf("error" to "Failed to assign plan to user"))
+            }
+        } else {
+            throw UserNotFoundException("User with id $userId not found")
+        }
+    }
+
+    /**
+     * Delete plan for user
+     *
+     * @param ctx
+     */
+    fun updatePlanForUser(ctx: Context) {
+        val userId = ctx.pathParam("user-id").toInt()
+        val planId = ctx.queryParam("planId")?.toInt()
+            ?: throw IllegalArgumentException("planId query parameter is required")
+        val user = userDAO.findById(userId)
+        if (user != null) {
+            val existingPlan = planDAO.findByPlanId(planId)
+            if (existingPlan != null && existingPlan.userId == userId) {
+                val planUpdates = jsonToObject<Plan>(ctx.body())
+                val planWithUserId = planUpdates.copy(userId = userId, id = planId)
+                val updatedCount = planDAO.update(planId, planWithUserId)
+                if (updatedCount > 0) {
+                    ctx.status(200)
+                } else {
+                    throw PlanNotFoundException("Failed to update plan with id $planId")
+                }
+            } else {
+                throw PlanNotFoundException("Plan with id $planId not found for user $userId")
+            }
+        } else {
+            throw UserNotFoundException("User with id $userId not found")
+        }
+    }
+
+    /**
+     * Delete plan for user
+     *
+     * @param ctx
+     */
+    fun deletePlanForUser(ctx: Context) {
+        val userId = ctx.pathParam("user-id").toInt()
+        val planId = ctx.queryParam("planId")?.toInt()
+            ?: throw IllegalArgumentException("planId query parameter is required")
+        
+        val user = userDAO.findById(userId)
+        if (user != null) {
+            val existingPlan = planDAO.findByPlanId(planId)
+            if (existingPlan != null && existingPlan.userId == userId) {
+                val deletedCount = planDAO.delete(planId)
+                if (deletedCount > 0) {
+                    ctx.status(204)
+                } else {
+                    throw PlanNotFoundException("Failed to delete plan with id $planId")
+                }
+            } else {
+                throw PlanNotFoundException("Plan with id $planId not found for user $userId")
             }
         } else {
             throw UserNotFoundException("User with id $userId not found")

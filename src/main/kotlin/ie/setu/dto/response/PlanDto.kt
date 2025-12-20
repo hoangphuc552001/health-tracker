@@ -3,6 +3,27 @@ package ie.setu.dto.response
 import org.joda.time.DateTime
 import java.math.BigDecimal
 
+/**
+ * Plan dto resp
+ *
+ * @property id
+ * @property userId
+ * @property name
+ * @property description
+ * @property startDate
+ * @property endDate
+ * @property minDistanceKm
+ * @property minDurationMin
+ * @property minCalories
+ * @property minActivityCount
+ * @property status
+ * @property completedAt
+ * @property createdBy
+ * @property createdAt
+ * @property updatedAt
+ * @property createdByEmail
+ * @constructor Create empty Plan dto resp
+ */
 data class PlanDtoResp(
     val id: Int,
     val userId: Int,
