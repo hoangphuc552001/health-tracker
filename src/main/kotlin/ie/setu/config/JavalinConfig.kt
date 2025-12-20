@@ -3,6 +3,7 @@ package ie.setu.config
 import ie.setu.controller.UserController
 import ie.setu.controller.ActivityController
 import ie.setu.controller.AuthController
+import ie.setu.controller.PlanController
 import ie.setu.exception.PlanNotFoundException
 import ie.setu.dto.response.ApiResponseDto
 import ie.setu.exception.ActivityNotFoundException
@@ -94,10 +95,10 @@ class JavalinConfig {
                             get("/stats", ActivityController::getActivityStatsByUserId)
                             get("/timeline", ActivityController::getActivityTimelineByUserId)
                         }
-//                        path("/goals") {
-//                            get(GoalController::getGoalsByUserId)
-//                            post(GoalController::addGoalForUser)
-//                        }
+                        path("/plans") {
+                            get(PlanController::getPlansByUserId)
+                            post(PlanController::assignPlanForUser)
+                        }
                     }
                 }
                 path("/activities") {

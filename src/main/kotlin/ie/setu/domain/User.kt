@@ -9,6 +9,11 @@ import org.joda.time.DateTime
  * @property id Unique identifier for the user (default: 0 for new users)
  * @property name The user's full name
  * @property email The user's email address (must be unique)
+ * @property lastLoginAt Timestamp of the user's last login (nullable)
+ * @property status The user's account status (e.g., "ACTIVE", "INACTIVE")
+ * @property role The user's role in the system (e.g., "USER", "ADMIN")
+ * @property createdAt Timestamp when the user was created (nullable)
+ * @property updatedAt Timestamp when the user was last updated (nullable)
  */
 data class User(
     val id: Int = 0,
@@ -16,7 +21,9 @@ data class User(
     val email: String,
     val lastLoginAt: DateTime? = null,
     val status: String,
-    val role: String
+    val role: String,
+    val createdAt: DateTime? = null,
+    val updatedAt: DateTime? = null
 ) {
     companion object {
         /**
