@@ -7,11 +7,9 @@ import org.jetbrains.exposed.sql.jodatime.datetime
 import org.jetbrains.exposed.sql.json.jsonb
 
 /**
- * Definition of the Activities table in the database.
+ * Activities
  *
- * This object represents the schema for the activities table,
- * including all activity tracking fields such as type, distance, pace,
- * heart rate metrics, weather conditions, location, and JSON data.
+ * @constructor Create empty Activities
  */
 object Activities : Table("activities") {
     val id = integer("id").autoIncrement()

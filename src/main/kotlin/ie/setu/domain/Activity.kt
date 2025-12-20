@@ -31,8 +31,8 @@ import java.math.BigDecimal
  * @property splits JSON data containing split times
  * @property tags JSON array of tags/labels for the activity
  * @property notes Additional notes about the activity
- * @property createdAt Timestamp when the record was created
- * @property updatedAt Timestamp when the record was last updated
+ * @property createdAt Timestamp when the activity was created
+ * @property updatedAt Timestamp when the activity was last updated
  */
 data class Activity (
     var id: Int,

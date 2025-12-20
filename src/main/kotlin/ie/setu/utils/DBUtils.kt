@@ -1,8 +1,10 @@
 package ie.setu.utils
 
 import ie.setu.domain.Activity
+import ie.setu.domain.Plan
 import ie.setu.domain.User
 import ie.setu.model.Activities
+import ie.setu.model.Plans
 import ie.setu.model.Users
 import org.jetbrains.exposed.sql.ResultRow
 
@@ -36,6 +38,22 @@ fun mapToActivity(it: ResultRow) = Activity(
     splits = it[Activities.splits],
     tags = it[Activities.tags],
     notes = it[Activities.notes],
-    createdAt = it[Activities.createdAt],
-    updatedAt = it[Activities.updatedAt]
+)
+
+fun mapToPlan(it: ResultRow) = Plan(
+    id = it[Plans.id],
+    userId = it[Plans.userId],
+    name = it[Plans.planName],
+    description = it[Plans.description],
+    startDate = it[Plans.startDate],
+    endDate = it[Plans.endDate],
+    minDistanceKm = it[Plans.minDistanceKm],
+    minDurationMin = it[Plans.minDurationMin],
+    minCalories = it[Plans.minCalories],
+    minActivityCount = it[Plans.minActivityCount],
+    status = it[Plans.status],
+    completedAt = it[Plans.completedAt],
+    createdBy = it[Plans.createdBy],
+    createdAt = it[Plans.createdAt],
+    updatedAt = it[Plans.updatedAt]
 )
