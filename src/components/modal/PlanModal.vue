@@ -3,7 +3,7 @@
     <div class="modal-dialog modal-lg">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">Create New Plan</h5>
+          <h5 class="modal-title">{{ props.isEditing ? 'Edit Plan' : 'Create New Plan' }}</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body">
@@ -57,7 +57,7 @@
             <div class="modal-footer mt-4 px-0">
               <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
               <button type="submit" class="btn btn-primary">
-                {{ 'Create Plan' }}
+                {{ props.isEditing ? 'Update Plan' : 'Create Plan' }}
               </button>
             </div>
           </form>
@@ -69,16 +69,20 @@
 <script setup>
 import { ref, watch } from 'vue'
 import { Modal } from 'bootstrap'
-const props = defineProps({
-  modelValue: {
-    type: Object,
-    required: true
-  },
-  error: {
-    type: String,
-    default: ''
-  }
-})
+  const props = defineProps({
+    modelValue: {
+      type: Object,
+      required: true
+    },
+    error: {
+      type: String,
+      default: ''
+    },
+    isEditing: {
+      type: Boolean,
+      default: false
+    }
+  })
 const emit = defineEmits(['update:modelValue', 'submit'])
 const modalRef = ref(null)
 const form = ref({ ...props.modelValue })

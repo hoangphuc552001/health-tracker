@@ -223,18 +223,16 @@
 import {ref, computed, onMounted} from 'vue'
 import {useAuthStore} from '@/stores/auth'
 import {activityService} from '@/services/activityService'
+import {Modal} from 'bootstrap'
 import ActivityCalendar from "@/components/activity/ActivityCalendar.vue";
 import MyActivities from "@/components/activity/MyActivities.vue";
-
 const authStore = useAuthStore()
 const userId = computed(() => authStore.user?.id || 1)
-
 const activities = ref([])
 const submitting = ref(false)
 const error = ref('')
 const activityModalRef = ref(null)
 const editingActivityId = ref(null)
-
 const activityForm = ref({
   description: '',
   duration: null,
@@ -252,28 +250,23 @@ const activityForm = ref({
   location: '',
   notes: ''
 })
-
 function openActivityModal(date) {
   editingActivityId.value = null
   resetForm()
-  
   const datetime = new Date(date)
   datetime.setHours(new Date().getHours())
   datetime.setMinutes(new Date().getMinutes())
-
   activityForm.value.started = datetime.toISOString().slice(0, 16)
   error.value = ''
-
   const modalElement = activityModalRef.value
   if (modalElement) {
-    const bsModal = new window.bootstrap.Modal(modalElement)
+    const bsModal = new Modal(modalElement)
     bsModal.show()
   }
 }
 
 function editActivity(activity) {
   editingActivityId.value = activity.id
-  
   activityForm.value = {
     description: activity.description || '',
     duration: activity.duration || null,
@@ -293,10 +286,9 @@ function editActivity(activity) {
   }
   
   error.value = ''
-
   const modalElement = activityModalRef.value
   if (modalElement) {
-    const bsModal = new window.bootstrap.Modal(modalElement)
+    const bsModal = new Modal(modalElement)
     bsModal.show()
   }
 }
@@ -327,7 +319,7 @@ async function submitActivity() {
       editingActivityId.value = null
       const modalElement = activityModalRef.value
       if (modalElement) {
-        const bsModal = window.bootstrap.Modal.getInstance(modalElement)
+        const bsModal = Modal.getInstance(modalElement)
         if (bsModal) {
           bsModal.hide()
         }

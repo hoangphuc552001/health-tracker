@@ -30,11 +30,12 @@
               <th>Min Activities</th>
               <th>Assign By</th>
               <th>Status</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="plans.length === 0">
-              <td colspan="9" class="text-center text-muted">No plans found</td>
+              <td colspan="10" class="text-center text-muted">No plans found</td>
             </tr>
             <tr v-for="plan in plans" :key="plan.id">
               <td>{{ plan.name }}</td>
@@ -51,6 +52,16 @@
                   {{ plan.status }}
                 </span>
               </td>
+              <td>
+                <div class="d-flex gap-2">
+                  <button v-if="plan.status !=='COMPLETED'" class="btn btn-sm btn-outline-primary" @click="editPlan(plan)">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger" @click="deletePlan(plan.id)">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -61,6 +72,7 @@
         ref="modalRef"
         v-model="form"
         :error="error"
+        :is-editing="!!editingPlanId"
         @submit="createPlan"
     />
   </div>
@@ -77,6 +89,7 @@ const userId = computed(() => authStore.user?.id || 1)
 const plans = ref([])
 const error = ref(null)
 const modalRef = ref(null)
+const editingPlanId = ref(null)
 const form = ref({
   name: '',
   description: '',
@@ -89,10 +102,47 @@ const form = ref({
   status: 'ACTIVE',
 })
 function openCreatePlanModal() {
+  editingPlanId.value = null
   resetForm()
   error.value = null
   if (modalRef.value) {
     modalRef.value.show()
+  }
+}
+
+function editPlan(plan) {
+  editingPlanId.value = plan.id
+  form.value = {
+    name: plan.name || '',
+    description: plan.description || '',
+    startDate: plan.startDate ? plan.startDate.split('T')[0] : '',
+    endDate: plan.endDate ? plan.endDate.split('T')[0] : '',
+    minDistanceKm: plan.minDistanceKm || null,
+    minDurationMin: plan.minDurationMin || null,
+    minCalories: plan.minCalories || null,
+    minActivityCount: plan.minActivityCount || null,
+    status: plan.status || 'ACTIVE',
+  }
+  error.value = null
+  if (modalRef.value) {
+    modalRef.value.show()
+  }
+}
+
+async function deletePlan(planId) {
+  if (!confirm('Are you sure you want to delete this plan?')) {
+    return
+  }
+  try {
+    const result = await planService.deletePlan(userId.value, authStore.token.value, planId)
+    if (result.success) {
+      await fetchPlans()
+    } else {
+      error.value = result.message
+    }
+  } catch (err) {
+    error.value = 'Failed to delete plan'
+    console.error(err)
   }
 }
 async function fetchPlans() {
@@ -118,15 +168,23 @@ async function createPlan() {
       startDate: form.value.startDate,
       endDate: form.value.endDate,
       status: form.value.status,
-      createdBy: userId.value,
       minDistanceKm: form.value.minDistanceKm,
       minDurationMin: form.value.minDurationMin,
       minCalories: form.value.minCalories,
       minActivityCount: form.value.minActivityCount,
     }
-    const result = await planService.createPlan(userId.value, authStore.token.value, payload)
+    
+    let result
+    if (editingPlanId.value) {
+      result = await planService.updatePlan(userId.value, authStore.token.value, editingPlanId.value, payload)
+    } else {
+      payload.createdBy = userId.value
+      result = await planService.createPlan(userId.value, authStore.token.value, payload)
+    }
+    
     if (result.success) {
       await fetchPlans()
+      editingPlanId.value = null
       if (modalRef.value) {
         modalRef.value.hide()
       }
@@ -134,7 +192,7 @@ async function createPlan() {
       error.value = result.message
     }
   } catch (err) {
-    error.value = 'Failed to create plan'
+    error.value = editingPlanId.value ? 'Failed to update plan' : 'Failed to create plan'
     console.error(err)
   }
 }
