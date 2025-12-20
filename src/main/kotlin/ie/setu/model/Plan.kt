@@ -4,6 +4,11 @@ import org.jetbrains.exposed.sql.ReferenceOption
 import org.jetbrains.exposed.sql.Table
 import org.jetbrains.exposed.sql.jodatime.datetime
 
+/**
+ * Plans
+ *
+ * @constructor Create empty Plans
+ */
 object Plans : Table("plans") {
     val id = integer("id").autoIncrement()
     val userId = integer("user_id").references(Users.id, onDelete = ReferenceOption.NO_ACTION)

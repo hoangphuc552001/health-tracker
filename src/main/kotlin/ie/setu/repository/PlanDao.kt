@@ -8,8 +8,21 @@ import org.jetbrains.exposed.sql.selectAll
 import org.jetbrains.exposed.sql.transactions.transaction
 import org.joda.time.DateTime
 
+/**
+ * Data Access Object (DAO) for plan-related database operations.
+ *
+ * This class provides methods to interact with the plans table in the database
+ * using JetBrains Exposed framework. All database operations are wrapped in
+ * transactions to ensure data consistency.
+ */
 class PlanDAO {
 
+    /**
+     * Find by user id
+     *
+     * @param userId
+     * @return
+     */
     fun findByUserId(userId: Int): List<Plan> {
         return transaction {
             Plans
@@ -19,6 +32,12 @@ class PlanDAO {
         }
     }
 
+    /**
+     * Save plan
+     *
+     * @param plan
+     * @return
+     */
     fun save(plan: Plan): Int? {
         return transaction {
             Plans.insert {

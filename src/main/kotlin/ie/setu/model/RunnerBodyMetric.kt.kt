@@ -3,6 +3,11 @@ package ie.setu.model
 import org.jetbrains.exposed.sql.Table
 import org.jetbrains.exposed.sql.jodatime.datetime
 
+/**
+ * Runner body metrics
+ *
+ * @constructor Create empty Runner body metrics
+ */
 object RunnerBodyMetric : Table("runner_body_metrics") {
     val userId = integer("user_id")
 

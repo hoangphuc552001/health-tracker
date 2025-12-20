@@ -3,6 +3,11 @@ package ie.setu.model
 import org.jetbrains.exposed.sql.Table
 import org.jetbrains.exposed.sql.jodatime.datetime
 
+/**
+ * Users
+ *
+ * @constructor Create empty Users
+ */
 object Users : Table("users") {
     val id = integer("id").autoIncrement()
     val name = varchar("name", 255)
