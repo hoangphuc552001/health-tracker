@@ -17,7 +17,7 @@
               <h5 class="mb-1">{{ activity.description }}</h5>
               <small class="text-muted">
                 <i class="bi bi-calendar3"></i>
-                {{ formatDate(activity.started) }}
+                {{ formatDateToLocalDateString(activity.started) }}
               </small>
             </div>
             <div class="d-flex gap-2">
@@ -60,6 +60,7 @@
 
 <script setup>
 import {computed} from 'vue'
+import {formatDateToLocalDateString} from "@/utils/index.js";
 
 const props = defineProps({
   activities: {
@@ -73,17 +74,6 @@ const emit = defineEmits(['delete-activity', 'edit-activity'])
 const activities = computed(() => {
   return props.activities.sort((a, b) => new Date(b.started) - new Date(a.started))
 })
-
-function formatDate(dateString) {
-  const date = new Date(dateString)
-  return date.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
-}
 
 function handleEdit(activity) {
   emit('edit-activity', activity)
