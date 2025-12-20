@@ -54,7 +54,7 @@
               </td>
               <td>
                 <div class="d-flex gap-2">
-                  <button class="btn btn-sm btn-outline-primary" @click="editPlan(plan)">
+                  <button v-if="plan.status !=='COMPLETED'" class="btn btn-sm btn-outline-primary" @click="editPlan(plan)">
                     <i class="bi bi-pencil"></i>
                   </button>
                   <button class="btn btn-sm btn-outline-danger" @click="deletePlan(plan.id)">
