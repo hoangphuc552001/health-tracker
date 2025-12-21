@@ -65,6 +65,17 @@ class GlobalExceptionHandler {
             ))
         }
     }
+
+    fun handleCampaignNotFoundException(): ExceptionHandler<CampaignNotFoundException> {
+        return ExceptionHandler { exception: CampaignNotFoundException, ctx: Context ->
+            logger.warn("Campaign not found: ${exception.message}")
+            ctx.status(404).json(mapOf(
+                "error" to "Campaign not found",
+                "message" to exception.message,
+                "timestamp" to System.currentTimeMillis()
+            ))
+        }
+    }
     
     /**
      * Creates an exception handler for [ValidationException].

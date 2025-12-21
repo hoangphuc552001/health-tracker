@@ -14,5 +14,6 @@ CREATE TABLE IF NOT EXISTS plans (
     completed_at        timestamptz,
     created_by  INTEGER references users(id),
     created_at         TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at         TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
+    updated_at         TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT pk_plans_id PRIMARY KEY (id)
 );
