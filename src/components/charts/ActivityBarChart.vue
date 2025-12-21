@@ -3,7 +3,6 @@
     <Bar :data="chartData" :options="chartOptions" />
   </div>
 </template>
-
 <script setup>
 import { computed } from 'vue'
 import { Bar } from 'vue-chartjs'
@@ -16,24 +15,19 @@ import {
   CategoryScale,
   LinearScale
 } from 'chart.js'
-
 ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale)
-
 const props = defineProps({
   data: {
     type: Array,
     default: () => []
   }
 })
-
 const chartData = computed(() => {
   const labels = props.data.map(item => {
     const date = new Date(item.date)
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
   })
-  
   const values = props.data.map(item => item.totalActivities)
-  
   return {
     labels,
     datasets: [
@@ -50,14 +44,9 @@ const chartData = computed(() => {
     ]
   }
 })
-
 const chartOptions = {
   responsive: true,
   maintainAspectRatio: false,
 }
 </script>
-
-<style scoped>
-
-</style>
 

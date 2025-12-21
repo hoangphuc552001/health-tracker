@@ -31,6 +31,8 @@ export function useAuthStore() {
     localStorage.removeItem('authUser')
   }
 
+  console.log("user:", user.value)
+
   return {
     token,
     user,
