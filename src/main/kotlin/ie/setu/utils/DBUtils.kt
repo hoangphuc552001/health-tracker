@@ -1,9 +1,13 @@
 package ie.setu.utils
 
 import ie.setu.domain.Activity
+import ie.setu.domain.Campaign
+import ie.setu.domain.CampaignUser
 import ie.setu.domain.Plan
 import ie.setu.domain.User
 import ie.setu.model.Activities
+import ie.setu.model.Campaigns
+import ie.setu.model.CampaignsUsers
 import ie.setu.model.Plans
 import ie.setu.model.Users
 import org.jetbrains.exposed.sql.ResultRow
@@ -56,4 +60,23 @@ fun mapToPlan(it: ResultRow) = Plan(
     createdBy = it[Plans.createdBy],
     createdAt = it[Plans.createdAt],
     updatedAt = it[Plans.updatedAt]
+)
+
+fun mapToCampaign(it: ResultRow) = Campaign(
+    id = it[Campaigns.id],
+    campaignName = it[Campaigns.campaignName],
+    description = it[Campaigns.description],
+    startDate = it[Campaigns.startDate],
+    endDate = it[Campaigns.endDate],
+    status = it[Campaigns.status],
+    completedAt = it[Campaigns.completedAt],
+    createdBy = it[Campaigns.createdBy],
+    createdAt = it[Campaigns.createdAt],
+    updatedAt = it[Campaigns.updatedAt]
+)
+
+fun mapToCampaignUser(it: ResultRow) = CampaignUser(
+    campaignId = it[CampaignsUsers.campaignId],
+    userId = it[CampaignsUsers.userId],
+    joinedAt = it[CampaignsUsers.joinedAt]
 )
