@@ -49,3 +49,4 @@ const chartOptions = {
   maintainAspectRatio: false,
 }
 </script>
+
