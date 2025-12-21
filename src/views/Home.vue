@@ -227,7 +227,8 @@ import {Modal} from 'bootstrap'
 import ActivityCalendar from "@/components/activity/ActivityCalendar.vue";
 import MyActivities from "@/components/activity/MyActivities.vue";
 const authStore = useAuthStore()
-const userId = computed(() => authStore.user?.id || 1)
+const userId = computed(() => authStore.user?.value?.userId)
+
 const activities = ref([])
 const submitting = ref(false)
 const error = ref('')
@@ -336,6 +337,7 @@ async function submitActivity() {
 
 async function fetchActivities() {
   try {
+    console.log('Fetching activities for userId:', userId.value)
     const result = await activityService.fetchActivities(
       userId.value,
       authStore.token.value

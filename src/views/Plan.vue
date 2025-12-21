@@ -11,11 +11,9 @@
           Create Plan
         </button>
       </div>
-
       <div v-if="error" class="alert alert-danger">
         {{ error }}
       </div>
-
       <div class="table-responsive">
         <table class="table table-striped table-hover">
           <thead>
@@ -35,7 +33,7 @@
           </thead>
           <tbody>
             <tr v-if="plans.length === 0">
-              <td colspan="10" class="text-center text-muted">No plans found</td>
+              <td colspan="11" class="text-center text-muted">No plans found</td>
             </tr>
             <tr v-for="plan in plans" :key="plan.id">
               <td>{{ plan.name }}</td>
@@ -67,7 +65,6 @@
         </table>
       </div>
     </div>
-
     <PlanModal
         ref="modalRef"
         v-model="form"
@@ -85,7 +82,7 @@ import { planService } from '@/services/planService'
 import {formatDateToLocalDateString} from "@/utils/index.js"
 import PlanModal from '@/components/modal/PlanModal.vue';
 const authStore = useAuthStore()
-const userId = computed(() => authStore.user?.id || 1)
+const userId = computed(() => authStore.user?.value?.userId)
 const plans = ref([])
 const error = ref(null)
 const modalRef = ref(null)
@@ -109,7 +106,6 @@ function openCreatePlanModal() {
     modalRef.value.show()
   }
 }
-
 function editPlan(plan) {
   editingPlanId.value = plan.id
   form.value = {
@@ -128,7 +124,6 @@ function editPlan(plan) {
     modalRef.value.show()
   }
 }
-
 async function deletePlan(planId) {
   if (!confirm('Are you sure you want to delete this plan?')) {
     return
@@ -173,7 +168,6 @@ async function createPlan() {
       minCalories: form.value.minCalories,
       minActivityCount: form.value.minActivityCount,
     }
-    
     let result
     if (editingPlanId.value) {
       result = await planService.updatePlan(userId.value, authStore.token.value, editingPlanId.value, payload)
@@ -181,7 +175,6 @@ async function createPlan() {
       payload.createdBy = userId.value
       result = await planService.createPlan(userId.value, authStore.token.value, payload)
     }
-    
     if (result.success) {
       await fetchPlans()
       editingPlanId.value = null

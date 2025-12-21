@@ -61,60 +61,48 @@
 <script setup>
 import {computed} from 'vue'
 import {formatDateToLocalDateString} from "@/utils/index.js";
-
 const props = defineProps({
   activities: {
     type: Array,
     default: () => []
   }
 })
-
 const emit = defineEmits(['delete-activity', 'edit-activity'])
-
 const activities = computed(() => {
   return props.activities.sort((a, b) => new Date(b.started) - new Date(a.started))
 })
-
 function handleEdit(activity) {
   emit('edit-activity', activity)
 }
-
 function handleDelete(activityId) {
   emit('delete-activity', activityId)
 }
 </script>
-
 <style scoped>
 .card-body {
   height: 600px;
   display: flex;
   flex-direction: column;
 }
-
 .activities-list {
   overflow-y: auto;
   flex: 1;
   min-height: 0;
 }
-
 .activity-stats {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
 }
-
 .activity-notes {
   padding: 0.5rem;
   background: #f8f9fa;
   border-radius: 4px;
   font-style: italic;
 }
-
 .activity-notes small {
   font-size: 0.75rem;
 }
-
-
 @media (max-width: 768px) {
   .activity-stats {
     flex-direction: column;
