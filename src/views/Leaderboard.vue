@@ -126,9 +126,8 @@
               type="button" 
               class="btn btn-primary" 
               @click="joinCampaign(modalCampaign.id)"
-              :disabled="joining"
             >
-              <span v-if="joining" class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+              <span role="status" aria-hidden="true"></span>
               Join Campaign
             </button>
           </div>
@@ -147,7 +146,6 @@ const campaigns = ref([]);
 const leaderboard = ref([]);
 const selectedLeaderboardCampaignId = ref(null);
 const modalCampaign = ref(null);
-const joining = ref(false);
 let bsModal = null;
 const modalRef = ref(null);
 onMounted(() => {
@@ -184,7 +182,6 @@ const fetchLeaderboard = async (campaignId) => {
   }
 };
 const joinCampaign = async (campaignId) => {
-  joining.value = true;
   try {
     const result = await leaderboardService.joinCampaign(authStore.token.value, campaignId);
     if (result.success) {
@@ -197,7 +194,6 @@ const joinCampaign = async (campaignId) => {
     console.error('Error joining campaign:', error);
     alert('Error joining campaign: ' + error.message);
   } finally {
-    joining.value = false;
   }
 };
 const handleRowClick = (campaign, event) => {
