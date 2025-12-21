@@ -102,7 +102,7 @@ import {formatDuration} from '@/utils/commonUtils.js'
 import ActivityBarChart from '@/components/charts/ActivityBarChart.vue'
 
 const authStore = useAuthStore()
-const userId = computed(() => authStore.user?.id || 1)
+const userId = computed(() => authStore.user?.value?.userId)
 
 const error = ref(null)
 const stats = ref({
