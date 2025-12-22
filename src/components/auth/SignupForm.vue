@@ -55,10 +55,10 @@
               <div v-if="successMessage" class="alert alert-success" role="alert">
                 {{ successMessage }}
               </div>
-              <button type="submit" class="btn btn-primary w-100" :disabled="loading">
-                <span v-if="loading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+              <button type="submit" class="btn btn-primary w-100">
+                <span role="status" aria-hidden="true"></span>
                 <i class="bi bi-person-plus-fill me-2"></i>
-                {{ loading ? 'Signing up...' : 'Sign Up' }}
+                Sign Up
               </button>
             </form>
             <div class="text-center mt-3">
@@ -88,7 +88,6 @@ const formData = ref({
   confirmPassword: ''
 })
 
-const loading = ref(false)
 const errorMessage = ref('')
 const successMessage = ref('')
 
@@ -102,30 +101,21 @@ const handleSignup = async () => {
     errorMessage.value = 'Password must be at least 6 characters long'
     return
   }
-
-  loading.value = true
   errorMessage.value = ''
   successMessage.value = ''
-
   try {
     const response = await authService.signup(
       formData.value.email,
       formData.value.password,
       formData.value.name
     )
-    
     if (response.success) {
-      successMessage.value = 'Account created successfully! Redirecting to login...'
-      setTimeout(() => {
-        router.push('/login')
-      }, 2000)
+      successMessage.value = 'Account created successfully!'
     } else {
       errorMessage.value = response.message || 'Signup failed. Please try again.'
     }
   } catch (error) {
     errorMessage.value = error.message || 'An error occurred during signup. Please try again.'
-  } finally {
-    loading.value = false
   }
 }
 </script>

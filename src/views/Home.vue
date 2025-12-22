@@ -1,6 +1,10 @@
 <template>
   <div class="home-container py-4">
     <div class="content-wrapper">
+      <h1 class="mb-4">
+        <i class="bi bi-activity me-2"></i>
+        My Activity
+      </h1>
       <div class="row g-4">
         <div class="col-md-6">
           <ActivityCalendar
