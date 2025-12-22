@@ -7,7 +7,12 @@ import org.slf4j.LoggerFactory
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.cert.X509Certificate
 import java.util.concurrent.Executors
+import javax.net.ssl.HttpsURLConnection
+import javax.net.ssl.SSLContext
+import javax.net.ssl.TrustManager
+import javax.net.ssl.X509TrustManager
 
 /**
  * Log client
@@ -20,6 +25,16 @@ object LogClient {
     private val mapper: ObjectMapper = jsonObjectMapper()
     private val executor = Executors.newFixedThreadPool(2)
     private const val serviceName ="health-tracker-rest"
+
+    private val trustAllCerts = arrayOf<TrustManager>(object : X509TrustManager {
+        override fun checkClientTrusted(chain: Array<X509Certificate>?, authType: String?) {}
+        override fun checkServerTrusted(chain: Array<X509Certificate>?, authType: String?) {}
+        override fun getAcceptedIssuers(): Array<X509Certificate> = arrayOf()
+    })
+
+    private val sslContext: SSLContext = SSLContext.getInstance("TLS").apply {
+        init(null, trustAllCerts, java.security.SecureRandom())
+    }
     data class Payload(
         val service: String,
         val requestId: String?,
@@ -58,13 +73,17 @@ object LogClient {
         executor.submit {
             try {
                 val url = URL(endpoint)
-                val conn = (url.openConnection() as HttpURLConnection).apply {
-                    requestMethod = "POST"
+                val conn = url.openConnection().apply {
+                    if (this is HttpsURLConnection) {
+                        sslSocketFactory = sslContext.socketFactory
+                        setHostnameVerifier { _, _ -> true }
+                    }
+                    (this as HttpURLConnection).requestMethod = "POST"
                     doOutput = true
                     setRequestProperty("Content-Type", "application/json")
                     connectTimeout = 2000
                     readTimeout = 2000
-                }
+                } as HttpURLConnection
                 val json = mapper.writeValueAsString(payload)
                 conn.outputStream.use { os ->
                     OutputStreamWriter(os, Charsets.UTF_8).use { it.write(json) }
