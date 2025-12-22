@@ -121,4 +121,20 @@ class UserDAO {
         }
     }
 
+    /**
+     * Update user's status (e.g., ACTIVE, INACTIVE)
+     *
+     * @param id user id
+     * @param status new status
+     * @return number of rows updated
+     */
+    fun updateStatus(id: Int, status: String): Int {
+        return transaction {
+            Users.update({ Users.id eq id }) {
+                it[Users.status] = status
+                it[Users.updatedAt] = DateTime.now()
+            }
+        }
+    }
+
 }

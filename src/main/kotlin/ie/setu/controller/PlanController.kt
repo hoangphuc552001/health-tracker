@@ -1,6 +1,7 @@
 package ie.setu.controller
 
 import ie.setu.domain.Plan
+import ie.setu.domain.User
 import ie.setu.dto.response.PlanDtoResp
 import ie.setu.exception.PlanNotFoundException
 import ie.setu.exception.UserNotFoundException
@@ -66,13 +67,35 @@ object PlanController {
     fun assignPlanForUser(ctx: Context) {
         val userId = ctx.pathParam("user-id").toInt()
         val user = userDAO.findById(userId)
+        val currentUser = ctx.attribute<User>("user")
+        if (currentUser == null) {
+            ctx.status(401)
+            return
+        }
         if (user != null) {
             val plan = jsonToObject<Plan>(ctx.body())
-            val planWithUserId = plan.copy(userId = userId)
+            val assignToValue = plan.assignTo
+            var assignToId: Int? = null
+            if (!assignToValue.isNullOrBlank()) {
+                assignToId = assignToValue.toIntOrNull()
+            }
+            val targetUserId: Int
+            if (currentUser.role == "ADMIN" && assignToId != null) {
+                targetUserId = assignToId
+            } else {
+                targetUserId = userId
+            }
+            val createdByToSet: Int
+            if (currentUser.role == "ADMIN") {
+                createdByToSet = plan.createdBy ?: currentUser.id
+            } else {
+                createdByToSet = currentUser.id
+            }
+            val planWithUserId = plan.copy(userId = targetUserId, createdBy = createdByToSet)
             val planId = planDAO.save(planWithUserId)
             if (planId != null) {
                 ctx.status(201)
-            }else{
+            } else {
                 ctx.status(500)
                 ctx.json(mapOf("error" to "Failed to assign plan to user"))
             }
