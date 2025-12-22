@@ -1,6 +1,8 @@
 package ie.setu.config
 
 import ie.setu.controller.UserController
+import ie.setu.domain.User
+import io.javalin.http.Context
 import ie.setu.controller.ActivityController
 import ie.setu.controller.AuthController
 import ie.setu.controller.CampaignController
@@ -52,6 +54,26 @@ class JavalinConfig {
     private val logger = LoggerFactory.getLogger(JavalinConfig::class.java)
     private val exceptionHandler = GlobalExceptionHandler()
 
+
+    /**
+     * Is admin
+     *
+     * @param action
+     * @receiver
+     * @return
+     */
+    private fun isAdmin(action: (Context) -> Unit): (Context) -> Unit {
+        return { ctx ->
+            val user = ctx.attribute<User>("user")
+            if (user == null || user.role != "ADMIN") {
+                ctx.status(HttpStatus.FORBIDDEN)
+                ctx.json(ApiResponseDto.error<String>("Forbidden"))
+            } else {
+                action(ctx)
+            }
+        }
+    }
+
     private val app = Javalin.create { config ->
         config.jsonMapper(JavalinJackson(jsonObjectMapper()))
         config.staticFiles.enableWebjars()
@@ -81,10 +103,10 @@ class JavalinConfig {
                     get("/", UserController::getCurrentUser)
                 }
                 path("/users") {
-                    get(UserController::getAllUsers)
-                    post(UserController::addUser)
-                    put(UserController::updateUser)
-                    get("/email/{email}", UserController::getUserByEmail)
+                    get(isAdmin(UserController::getAllUsers))
+                    post(isAdmin(UserController::addUser))
+                    put(isAdmin(UserController::updateUser))
+                    get("/email/{email}", isAdmin(UserController::getUserByEmail))
                     path("/{user-id}") {
                         get(UserController::getUserByUserId)
                         patch(UserController::updateUser)
@@ -103,6 +125,7 @@ class JavalinConfig {
                             put(PlanController::updatePlanForUser)
                             delete(PlanController::deletePlanForUser)
                         }
+                        patch("/status", isAdmin(UserController::updateUserStatus))
                     }
                 }
                 path("/activities") {
