@@ -26,6 +26,11 @@
               Leaderboard
             </router-link>
           </li>
+          <li class="nav-item" v-if="isAuthenticated && isAdmin">
+            <router-link to="/user-management" class="nav-link" active-class="active">
+              User Management
+            </router-link>
+          </li>
         </ul>
         <ul class="navbar-nav ms-auto">
           <li class="nav-item">
@@ -59,6 +64,7 @@ const router = useRouter()
 const authStore = useAuthStore()
 
 const isAuthenticated = computed(() => authStore.isAuthenticated.value)
+const isAdmin = computed(() => authStore.user.value?.role === 'ADMIN')
 
 const handleLogout = () => {
   authStore.logout()

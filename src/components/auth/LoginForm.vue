@@ -40,10 +40,10 @@
               <div v-if="errorMessage" class="alert alert-danger" role="alert">
                 {{ errorMessage }}
               </div>
-              <button type="submit" class="btn btn-primary w-100" :disabled="loading">
-                <span v-if="loading" class="spinner-border spinner-border-sm me-2" role="status"
+              <button type="submit" class="btn btn-primary w-100" >
+                <span role="status"
                       aria-hidden="true"></span>
-                {{ loading ? 'Logging in...' : 'Login' }}
+                <i class="bi bi-box-arrow-in-right me-2"></i>Login
               </button>
             </form>
             <div class="text-center mt-3">
@@ -74,11 +74,9 @@ const formData = ref({
   rememberMe: false
 })
 
-const loading = ref(false)
 const errorMessage = ref('')
 
 const handleLogin = async () => {
-  loading.value = true
   errorMessage.value = ''
 
   try {
@@ -95,8 +93,6 @@ const handleLogin = async () => {
     }
   } catch (error) {
     errorMessage.value = error.message || 'An error occurred during login. Please try again.'
-  } finally {
-    loading.value = false
   }
 }
 </script>

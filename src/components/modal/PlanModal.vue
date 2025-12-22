@@ -48,6 +48,16 @@
                 <label class="form-label">Min Activity Count</label>
                 <input type="number" class="form-control" v-model.number="form.minActivityCount" />
               </div>
+
+              <div class="col-md-12" v-if="isAdmin && !isEditing">
+                <label class="form-label">Assign To User</label>
+                <select class="form-select" v-model="form.assignTo">
+                  <option value="">Select User</option>
+                  <option v-for="user in users" :key="user.id" :value="user.id">
+                    {{ user.name }} ({{ user.email }})
+                  </option>
+                </select>
+              </div>
             </div>
 
             <div v-if="error" class="alert alert-danger mt-3">
@@ -81,6 +91,14 @@ import { Modal } from 'bootstrap'
     isEditing: {
       type: Boolean,
       default: false
+    },
+    isAdmin: {
+      type: Boolean,
+      default: false
+    },
+    users: {
+      type: Array,
+      default: () => []
     }
   })
 const emit = defineEmits(['update:modelValue', 'submit'])
