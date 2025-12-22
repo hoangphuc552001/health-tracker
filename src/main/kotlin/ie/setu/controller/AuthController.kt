@@ -13,14 +13,9 @@ import io.javalin.http.Context
 import org.mindrot.jbcrypt.BCrypt
 
 /**
- * Controller object for handling authentication-related HTTP requests.
+ * Auth controller
  *
- * This controller provides REST API endpoints for user authentication operations:
- * - POST `/api/v1/auth/signup` - User signup
- * - POST `/api/v1/auth/login` - User login
- * - POST `/api/v1/auth/logout` - User logout
- *
- * All operations use the [AuthUserDAO] for database interactions.
+ * @constructor Create empty Auth controller
  */
 object AuthController {
     private val authDao = AuthUserDAO()

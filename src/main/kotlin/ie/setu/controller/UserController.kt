@@ -12,19 +12,9 @@ import io.javalin.http.Context
 import org.joda.time.format.DateTimeFormat
 
 /**
- * Controller object for handling user-related HTTP requests.
+ * User controller
  *
- * This controller provides REST API endpoints for user management operations:
- * - GET `/api/v1/users` - Retrieve all users
- * - GET `/api/v1/users/{user-id}` - Retrieve a user by ID
- * - GET `/api/v1/users/email/{email}` - Retrieve a user by email
- * - POST `/api/v1/users` - Create a new user
- * - PATCH `/api/v1/users/{user-id}` - Update an existing user
- * - DELETE `/api/v1/users/{user-id}` - Delete a user
- *
- * All operations use the [UserDAO] for database interactions.
- *
- * @property userDao Data access object for user operations
+ * @constructor Create empty User controller
  */
 object UserController {
 

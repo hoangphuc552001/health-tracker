@@ -10,21 +10,9 @@ import ie.setu.utils.jsonToObject
 import io.javalin.http.Context
 
 /**
- * Controller object for handling activity-related HTTP requests.
+ * Activity controller
  *
- * This controller provides REST API endpoints for activity management operations:
- * - GET `/api/v1/activities` - Retrieve all activities
- * - GET `/api/v1/activities/{activity-id}` - Retrieve an activity by ID
- * - GET `/api/v1/users/{user-id}/activities` - Retrieve all activities for a user
- * - POST `/api/v1/activities` - Create a new activity
- * - PATCH `/api/v1/activities/{activity-id}` - Update an existing activity
- * - DELETE `/api/v1/activities/{activity-id}` - Delete an activity by ID
- * - DELETE `/api/v1/users/{user-id}/activities` - Delete all activities for a user
- *
- * All operations use the [ActivityDAO] for database interactions.
- *
- * @property activityDAO Data access object for activity operations
- * @property userDao Data access object for user operations (for validation)
+ * @constructor Create empty Activity controller
  */
 object ActivityController {
 
