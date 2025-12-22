@@ -3,20 +3,9 @@ package ie.setu.config
 import io.github.cdimascio.dotenv.dotenv
 
 /**
- * Environment configuration object that loads application settings from environment variables
- * or `.env` file with fallback to default values.
- * 
- * This object provides centralized access to all application configuration including:
- * - Application settings (port, host, environment, name)
- * - Database connection settings
- * - Database connection pool settings
- * 
- * Configuration is loaded in the following priority order:
- * 1. System environment variables
- * 2. `.env` file (if present)
- * 3. Default values (hardcoded fallbacks)
- * 
- * All configuration values are immutable and set at object initialization.
+ * Environment config
+ *
+ * @constructor Create empty Environment config
  */
 object EnvironmentConfig {
 

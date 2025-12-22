@@ -17,6 +17,7 @@ import ie.setu.exception.ValidationException
 import ie.setu.model.repository.UserDAO
 import ie.setu.utils.JwtUtils
 import ie.setu.utils.jsonObjectMapper
+import ie.setu.utils.LogClient
 import io.javalin.Javalin
 import io.javalin.http.ContentType
 import io.javalin.http.HttpStatus
@@ -29,25 +30,9 @@ import io.javalin.http.HandlerType
 import io.javalin.vue.VueComponent
 
 /**
- * Configuration class for the Javalin web framework.
+ * Javalin config
  *
- * This class sets up the Javalin application with:
- * - JSON serialization using Jackson with custom object mapper
- * - CORS configuration to allow cross-origin requests
- * - REST API routes for users and activities
- * - Exception handlers for custom exceptions
- * - Health check endpoint
- * - Swagger documentation endpoints
- *
- * The API provides the following endpoints:
- * - `/api/v1/users` - User management endpoints
- * - `/api/v1/activities` - Activity management endpoints
- * - `/health` - Health check endpoint
- * - `/swagger` - API documentation endpoints
- *
- * @property logger Logger instance for this configuration class
- * @property exceptionHandler Global exception handler for the application
- * @property app The configured Javalin application instance
+ * @constructor Create empty Javalin config
  */
 class JavalinConfig {
 
@@ -191,6 +176,9 @@ class JavalinConfig {
         val userDao = UserDAO()
         val isTestMode = System.getProperty("test.mode") == "true"
         before { ctx ->
+            ctx.attribute("startTime", System.currentTimeMillis())
+        }
+        before { ctx ->
             val path = ctx.path()
             if (!path.startsWith("/api/v1")) {
                 return@before
@@ -235,15 +223,24 @@ class JavalinConfig {
         exception(CampaignNotFoundException::class.java, exceptionHandler.handleCampaignNotFoundException())
         exception(ValidationException::class.java, exceptionHandler.handleValidationException())
         exception(Exception::class.java, exceptionHandler.handleGenericException())
+        after { ctx ->
+            try {
+                val start = ctx.attribute<Long>("startTime") ?: System.currentTimeMillis()
+                val duration = (System.currentTimeMillis() - start).toInt()
+                val status = ctx.res().status
+                LogClient.logRequest(ctx, status, duration)
+            } catch (e: Exception) {
+                println("Failed to log request: ${e.message}")
+            }
+        }
     }
 
 
     /**
-     * Creates an error response body map.
+     * Error body
      *
-     * @param error The error type or code
-     * @param message The error message
-     * @return A map containing error details with timestamp
+     * @param error
+     * @param message
      */
     private fun errorBody(error: String, message: String) = mapOf(
         "error" to error,
@@ -252,12 +249,9 @@ class JavalinConfig {
     )
 
     /**
-     * Starts the Javalin HTTP server on the configured port.
+     * Start javalin service
      *
-     * The server will be started on the port specified in [EnvironmentConfig.APP_PORT].
-     * All routes and exception handlers are configured before starting.
-     *
-     * @return The started Javalin application instance
+     * @return
      */
     fun startJavalinService(): Javalin {
         logger.info("Starting Javalin application on port ${EnvironmentConfig.APP_PORT}")
