@@ -165,6 +165,43 @@ object UserController {
     }
 
     /**
+     * Update user status
+     *
+     * @param ctx
+     */
+    fun updateUserStatus(ctx: Context) {
+        val currentUser = ctx.attribute<User>("user")
+        if (currentUser == null) {
+            ctx.status(401)
+            return
+        }
+        if (currentUser.role != "ADMIN") {
+            ctx.status(403)
+            return
+        }
+
+        val targetUserId = ctx.pathParam("user-id").toInt()
+        val requestMap = try {
+            jsonToObject<Map<String, String>>(ctx.body())
+        } catch (e: Exception) {
+            ctx.status(400)
+            ctx.json(mapOf("error" to "Invalid request body"))
+            return
+        }
+        val status = requestMap["status"]
+        if (status == null || (status != "ACTIVE" && status != "INACTIVE")) {
+            ctx.status(400)
+            ctx.json(mapOf("error" to "status must be 'ACTIVE' or 'INACTIVE'"))
+            return
+        }
+        val updated = userDao.updateStatus(targetUserId, status)
+        if (updated == 0) {
+            throw UserNotFoundException("User with id $targetUserId not found")
+        }
+        ctx.status(204)
+    }
+
+    /**
      * Retrieves the currently authenticated user with their runner metrics.
      *
      * @param ctx Javalin context containing the HTTP request and response
