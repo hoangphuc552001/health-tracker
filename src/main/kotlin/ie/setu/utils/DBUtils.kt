@@ -59,7 +59,8 @@ fun mapToPlan(it: ResultRow) = Plan(
     completedAt = it[Plans.completedAt],
     createdBy = it[Plans.createdBy],
     createdAt = it[Plans.createdAt],
-    updatedAt = it[Plans.updatedAt]
+    updatedAt = it[Plans.updatedAt],
+    assignTo = null
 )
 
 fun mapToCampaign(it: ResultRow) = Campaign(

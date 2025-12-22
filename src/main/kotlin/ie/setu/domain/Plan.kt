@@ -39,7 +39,8 @@ data class Plan(
     val completedAt: DateTime?,
     val createdBy: Int?,
     val createdAt: DateTime?,
-    val updatedAt: DateTime?
+    val updatedAt: DateTime?,
+    val assignTo: String?
 )
 
 
