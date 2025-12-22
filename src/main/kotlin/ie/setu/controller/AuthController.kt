@@ -70,7 +70,8 @@ object AuthController {
                     user = AuthUserResponseDto(
                         userId = userId,
                         name = req.name,
-                        email = req.email
+                        email = req.email,
+                        role = "USER"
                     )
                 ),
                 "Signup successful"
@@ -116,7 +117,8 @@ object AuthController {
                     user = AuthUserResponseDto(
                         userId = user.id,
                         name = user.name,
-                        email = user.email
+                        email = user.email,
+                        role = user.role
                     )
                 ),
                 "Login successful"
