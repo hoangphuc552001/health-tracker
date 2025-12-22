@@ -165,9 +165,9 @@ object UserController {
     }
 
     /**
-     * Update a user's status (ADMIN only).
+     * Update user status
      *
-     * Expects JSON body: { "status": "ACTIVE" } or { "status": "INACTIVE" }
+     * @param ctx
      */
     fun updateUserStatus(ctx: Context) {
         val currentUser = ctx.attribute<User>("user")
