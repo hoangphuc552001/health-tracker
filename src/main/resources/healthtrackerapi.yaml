@@ -19,6 +19,10 @@ tags:
     description: Activity management for specific users
   - name: Auth
     description: Authentication (signup, login, logout)
+  - name: Campaigns
+    description: Campaign management and leaderboards
+  - name: Plans
+    description: User training plans (assignment and management)
 
 paths:
   /api/v1/auth/signup:
@@ -821,6 +825,253 @@ paths:
         '500':
           $ref: '#/components/responses/ServerError'
 
+  /api/v1/users/{user-id}/plans:
+    get:
+      tags: [User Activities]
+      summary: Get plans for a user
+      operationId: getPlansByUserId
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      responses:
+        '200':
+          description: List of plans for the user
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Plan'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags: [User Activities]
+      summary: Assign a plan to a user
+      operationId: assignPlanForUser
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanCreate'
+            examples:
+              sample:
+                value:
+                  name: Marathon Training Plan
+                  description: 16-week marathon preparation program
+                  startDate: "2024-01-01"
+                  endDate: "2024-04-30"
+                  minDistanceKm: 42.195
+                  minDurationMin: 240
+                  minCalories: 3000
+                  minActivityCount: 3
+                  status: ACTIVE
+                  createdBy: 1
+                  assignTo: ""
+      responses:
+        '201':
+          description: Plan assigned
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      tags: [User Activities]
+      summary: Update a user's plan
+      operationId: updatePlanForUser
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+        - in: query
+          name: planId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanCreate'
+      responses:
+        '200':
+          description: Plan updated
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags: [User Activities]
+      summary: Delete a plan for a user
+      operationId: deletePlanForUser
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+        - in: query
+          name: planId
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Plan deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v1/campaigns:
+    get:
+      tags: [Campaigns]
+      summary: List campaigns
+      operationId: getAllCampaigns
+      responses:
+        '200':
+          description: List of campaigns
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Campaign'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags: [Campaigns]
+      summary: Create campaign
+      operationId: createCampaign
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignCreate'
+      responses:
+        '201':
+          description: Campaign created
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v1/campaigns/my:
+    get:
+      tags: [Campaigns]
+      summary: Get campaigns for current authenticated user
+      operationId: getMyCampaigns
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Campaigns for current user
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Campaign'
+        '401':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v1/campaigns/{campaign-id}:
+    get:
+      tags: [Campaigns]
+      summary: Get campaign by id
+      operationId: getCampaignById
+      parameters:
+        - in: path
+          name: campaign-id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Campaign found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/campaigns/{campaign-id}/join:
+    post:
+      tags: [Campaigns]
+      summary: Join campaign
+      operationId: joinCampaign
+      parameters:
+        - in: path
+          name: campaign-id
+          required: true
+          schema:
+            type: integer
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Joined campaign
+        '409':
+          description: Already joined
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/campaigns/{campaign-id}/users:
+    get:
+      tags: [Campaigns]
+      summary: Get users in campaign
+      operationId: getUsersInCampaign
+      parameters:
+        - in: path
+          name: campaign-id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Users in campaign
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/campaigns/{campaign-id}/leaderboard:
+    get:
+      tags: [Campaigns]
+      summary: Get campaign leaderboard
+      operationId: getCampaignLeaderboard
+      parameters:
+        - in: path
+          name: campaign-id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Campaign leaderboard
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CampaignLeaderboard'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
 components:
   securitySchemes:
     BearerAuth:
@@ -1229,3 +1480,197 @@ components:
           type: integer
           description: Number of activities on this date
           example: 2
+    Plan:
+      type: object
+      required: [id, userId, name, status]
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        userId:
+          type: integer
+          format: int64
+          example: 42
+        name:
+          type: string
+          example: Marathon Training Plan
+        description:
+          type: string
+          nullable: true
+          example: 16-week marathon preparation program
+        startDate:
+          type: string
+          format: date
+          nullable: true
+          example: "2024-01-01"
+        endDate:
+          type: string
+          format: date
+          nullable: true
+          example: "2024-04-30"
+        minDistanceKm:
+          type: number
+          format: double
+          nullable: true
+          example: 42.195
+        minDurationMin:
+          type: number
+          format: double
+          nullable: true
+          example: 240
+        minCalories:
+          type: number
+          format: double
+          nullable: true
+          example: 3000
+        minActivityCount:
+          type: integer
+          nullable: true
+          example: 3
+        status:
+          type: string
+          example: ACTIVE
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdBy:
+          type: integer
+          nullable: true
+          example: 1
+        createdAt:
+          type: string
+          format: date-time
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+          nullable: true
+        assignTo:
+          type: string
+          nullable: true
+          example: ""
+    PlanCreate:
+      type: object
+      required: [name, status]
+      properties:
+        name:
+          type: string
+          example: Marathon Training Plan
+        description:
+          type: string
+          nullable: true
+        startDate:
+          type: string
+          format: date
+          nullable: true
+        endDate:
+          type: string
+          format: date
+          nullable: true
+        minDistanceKm:
+          type: number
+          format: double
+          nullable: true
+        minDurationMin:
+          type: number
+          format: double
+          nullable: true
+        minCalories:
+          type: number
+          format: double
+          nullable: true
+        minActivityCount:
+          type: integer
+          nullable: true
+        status:
+          type: string
+          example: ACTIVE
+        createdBy:
+          type: integer
+          nullable: true
+        assignTo:
+          type: string
+          nullable: true
+    Campaign:
+      type: object
+      required: [id, campaignName, startDate, endDate]
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        campaignName:
+          type: string
+          example: Summer Steps Challenge
+        description:
+          type: string
+          nullable: true
+        startDate:
+          type: string
+          format: date
+          example: "2024-06-01"
+        endDate:
+          type: string
+          format: date
+          example: "2024-08-31"
+        status:
+          type: string
+          example: ACTIVE
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdBy:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+          nullable: true
+    CampaignCreate:
+      type: object
+      required: [campaignName, startDate, endDate]
+      properties:
+        campaignName:
+          type: string
+          example: Summer Steps Challenge
+        description:
+          type: string
+          nullable: true
+        startDate:
+          type: string
+          format: date
+          example: "2024-06-01"
+        endDate:
+          type: string
+          format: date
+          example: "2024-08-31"
+        status:
+          type: string
+          example: ACTIVE
+    CampaignLeaderboard:
+      type: object
+      required: [rank, userId, userName, totalActivities]
+      properties:
+        rank:
+          type: integer
+          example: 1
+        userId:
+          type: integer
+          example: 42
+        userName:
+          type: string
+          example: Joe Soap
+        userEmail:
+          type: string
+          format: email
+          example: joe@soap.com
+        totalActivities:
+          type: integer
+          example: 25
