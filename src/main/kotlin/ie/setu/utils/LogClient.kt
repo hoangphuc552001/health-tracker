@@ -16,7 +16,7 @@ import java.util.concurrent.Executors
  */
 object LogClient {
     private val logger = LoggerFactory.getLogger(LogClient::class.java)
-    private val endpoint: String = System.getenv("LOG_SERVICE_URL") ?: "http://localhost:8081/api/v1/logs"
+    private const val endpoint: String = "https://health-tracker-log-msc-agile-sem1-25-hle.apps.ocp-setu.waltoninstitute.ie/api/v1/logs"
     private val mapper: ObjectMapper = jsonObjectMapper()
     private val executor = Executors.newFixedThreadPool(2)
     private const val serviceName ="health-tracker-rest"
