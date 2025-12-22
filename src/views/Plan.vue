@@ -70,6 +70,8 @@
         v-model="form"
         :error="error"
         :is-editing="!!editingPlanId"
+        :is-admin="isAdmin"
+        :users="users"
         @submit="createPlan"
     />
   </div>
@@ -79,11 +81,14 @@
 import { ref, computed, onMounted } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import { planService } from '@/services/planService'
+import { userService } from '@/services/userService'
 import {formatDateToLocalDateString} from "@/utils/index.js"
 import PlanModal from '@/components/modal/PlanModal.vue';
 const authStore = useAuthStore()
 const userId = computed(() => authStore.user?.value?.userId)
+const isAdmin = computed(() => authStore.user?.value?.role === 'ADMIN')
 const plans = ref([])
+const users = ref([])
 const error = ref(null)
 const modalRef = ref(null)
 const editingPlanId = ref(null)
@@ -97,13 +102,27 @@ const form = ref({
   minCalories: null,
   minActivityCount: null,
   status: 'ACTIVE',
+  assignTo: '',
 })
-function openCreatePlanModal() {
+async function openCreatePlanModal() {
   editingPlanId.value = null
   resetForm()
   error.value = null
+  if (isAdmin.value) {
+    await fetchUsers()
+  }
   if (modalRef.value) {
     modalRef.value.show()
+  }
+}
+async function fetchUsers() {
+  try {
+    const result = await userService.getAllUsers(authStore.token.value)
+    if (result.success) {
+      users.value = result.data || []
+    }
+  } catch (err) {
+    console.error('Failed to fetch users', err)
   }
 }
 function editPlan(plan) {
@@ -173,7 +192,9 @@ async function createPlan() {
       result = await planService.updatePlan(userId.value, authStore.token.value, editingPlanId.value, payload)
     } else {
       payload.createdBy = userId.value
-      result = await planService.createPlan(userId.value, authStore.token.value, payload)
+      payload.assignTo = form.value.assignTo || ''
+      const targetUserId = isAdmin.value && form.value.assignTo ? form.value.assignTo : userId.value
+      result = await planService.createPlan(targetUserId, authStore.token.value, payload)
     }
     if (result.success) {
       await fetchPlans()
@@ -199,7 +220,8 @@ function resetForm() {
     minDurationMin: null,
     minCalories: null,
     minActivityCount: null,
-    status: 'ACTIVE'
+    status: 'ACTIVE',
+    assignTo: '',
   }
 }
 onMounted(() => {

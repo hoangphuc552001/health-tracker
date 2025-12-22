@@ -22,5 +22,16 @@ export const userService = {
       },
       'Failed to update user profile'
     )
+  },
+
+  async getAllUsers(token) {
+    return makeRequest(
+      '/users',
+      {
+        method: 'GET',
+        headers: createAuthHeaders(token)
+      },
+      'Failed to fetch users'
+    )
   }
 }

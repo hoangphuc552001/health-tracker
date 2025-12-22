@@ -43,6 +43,12 @@ const routes = [
     name: 'Leaderboard',
     component: () => import('@/views/Leaderboard.vue'),
     meta: { requiresAuth: true }
+  },
+  {
+    path: '/user-management',
+    name: 'UserManagement',
+    component: () => import('@/views/UserManagement.vue'),
+    meta: { requiresAuth: true, requiresAdmin: true }
   }
 ]
 
@@ -53,9 +59,13 @@ const router = createRouter({
 
 router.beforeEach((to, from, next) => {
   const authStore = useAuthStore()
-  
+
+  console.log("ROLE",authStore.user.value?.role)
+
   if (to?.meta?.requiresAuth && !authStore.isAuthenticated.value) {
     next({ name: 'Login' })
+  } else if (to?.meta?.requiresAdmin && authStore.user.value?.role !== 'ADMIN') {
+    next({ name: 'Home' })
   } else if ((to.name === 'Login' || to.name === 'Signup') && authStore.isAuthenticated.value) {
     next({ name: 'Home' })
   } else {
