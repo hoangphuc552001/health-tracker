@@ -33,5 +33,17 @@ export const userService = {
       },
       'Failed to fetch users'
     )
+  },
+
+  async updateUserStatus(token, userId, status) {
+    return makeRequest(
+      `/users/${userId}/status`,
+      {
+        method: 'PATCH',
+        headers: createAuthHeaders(token, true),
+        body: JSON.stringify({ status })
+      },
+      'Failed to update user status'
+    )
   }
 }
