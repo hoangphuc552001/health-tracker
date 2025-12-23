@@ -107,9 +107,6 @@ const form = ref({ ...props.modelValue })
 watch(() => props.modelValue, (newValue) => {
   form.value = { ...newValue }
 }, { deep: true })
-watch(form, (newValue) => {
-  emit('update:modelValue', newValue)
-}, { deep: true })
 function handleSubmit() {
   emit('submit', form.value)
 }
