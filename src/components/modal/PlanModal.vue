@@ -110,12 +110,8 @@ watch(() => props.modelValue, (newValue) => {
   form.value = { ...newValue }
   isUpdateFromProps = false
 }, { deep: true })
-watch(form, (newValue) => {
-  if (!isUpdateFromProps) {
-    emit('update:modelValue', { ...newValue })
-  }
-}, { deep: true })
 function handleSubmit() {
+  emit('update:modelValue', { ...form.value })
   emit('submit', form.value)
 }
 function show() {
