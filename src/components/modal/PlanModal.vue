@@ -104,8 +104,16 @@ import { Modal } from 'bootstrap'
 const emit = defineEmits(['update:modelValue', 'submit'])
 const modalRef = ref(null)
 const form = ref({ ...props.modelValue })
+let isUpdateFromProps = false
 watch(() => props.modelValue, (newValue) => {
+  isUpdateFromProps = true
   form.value = { ...newValue }
+  isUpdateFromProps = false
+}, { deep: true })
+watch(form, (newValue) => {
+  if (!isUpdateFromProps) {
+    emit('update:modelValue', { ...newValue })
+  }
 }, { deep: true })
 function handleSubmit() {
   emit('submit', form.value)
