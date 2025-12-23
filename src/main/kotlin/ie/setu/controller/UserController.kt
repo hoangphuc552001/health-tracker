@@ -123,19 +123,15 @@ object UserController {
             ctx.status(401)
             return
         }
-
         val userId = user.id
         val body = ctx.body()
-
         val requestMap = jsonToObject<Map<String, Any>>(body)
-
         if (requestMap.containsKey("name")) {
             val updatedUser = user.copy(name = requestMap["name"] as String)
             if (userDao.update(id = userId, user = updatedUser) == 0) {
                 throw UserNotFoundException("No users found")
             }
         }
-
         runnerMetricsDao.update(
             userId = userId,
             heightCm = requestMap["heightCm"]?.toString()?.toDoubleOrNull(),

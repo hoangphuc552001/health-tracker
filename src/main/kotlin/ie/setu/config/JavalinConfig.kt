@@ -90,7 +90,7 @@ class JavalinConfig {
                 path("/users") {
                     get(isAdmin(UserController::getAllUsers))
                     post(isAdmin(UserController::addUser))
-                    put(isAdmin(UserController::updateUser))
+                    put(UserController::updateUser)
                     get("/email/{email}", isAdmin(UserController::getUserByEmail))
                     path("/{user-id}") {
                         get(UserController::getUserByUserId)
