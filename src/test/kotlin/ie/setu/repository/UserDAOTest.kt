@@ -11,7 +11,6 @@ import junit.framework.TestCase.assertEquals
 import org.jetbrains.exposed.sql.Database
 import org.jetbrains.exposed.sql.SchemaUtils
 import org.jetbrains.exposed.sql.transactions.transaction
-import org.joda.time.DateTime
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -142,7 +141,7 @@ class UserDAOTest {
                 val userDAO = populateUserTable()
 
                 val user3Updated = User(3, "new username", "new@email.ie",
-                    DateTime.now(), status = "ACTIVE", role = "USER")
+                    null, status = "INACTIVE", role = "USER")
                 userDAO.update(user3.id, user3Updated)
                 assertEquals(user3Updated, userDAO.findById(3))
             }
@@ -159,5 +158,18 @@ class UserDAOTest {
                 assertEquals(3, userDAO.getAll().size)
             }
         }
+
+        @Test
+        fun `updating user status to ACTIVE results in successful status update`() {
+            transaction {
+                val userDAO = populateUserTable()
+
+                val updatedRows = userDAO.updateStatus(user3.id, "ACTIVE")
+                assertEquals(1, updatedRows)
+                val updatedUser = userDAO.findById(user3.id)
+                assertEquals("ACTIVE", updatedUser?.status)
+            }
+        }
+
     }
 }

@@ -2,8 +2,10 @@ package ie.setu.repository
 
 import ie.setu.domain.Campaign
 import ie.setu.domain.CampaignUser
+import ie.setu.model.Activities
 import ie.setu.model.Campaigns
 import ie.setu.model.CampaignsUsers
+import ie.setu.model.Users
 import ie.setu.utils.mapToCampaign
 import ie.setu.utils.mapToCampaignUser
 import org.jetbrains.exposed.sql.*
@@ -163,22 +165,6 @@ class CampaignDAO {
     }
 
     /**
-     * Check if user is in campaign
-     *
-     * @param campaignId
-     * @param userId
-     * @return
-     */
-    fun isUserInCampaign(campaignId: Int, userId: Int): Boolean {
-        return transaction {
-            CampaignsUsers
-                .selectAll()
-                .where { (CampaignsUsers.campaignId eq campaignId) and (CampaignsUsers.userId eq userId) }
-                .count() > 0
-        }
-    }
-
-    /**
      * Get users with activity stats for campaign
      *
      * @param campaignId
@@ -186,36 +172,23 @@ class CampaignDAO {
      */
     fun getUsersWithActivityStats(campaignId: Int): List<Map<String, Any>> {
         return transaction {
-            val sql = """
-            SELECT 
-                u.id AS user_id,
-                u.name AS user_name,
-                u.email AS user_email,
-                COUNT(a.id) AS total_activities
-            FROM campaigns_users cu
-            JOIN users u 
-              ON cu.user_id = u.id
-            JOIN activities a
-              ON a.user_id = u.id
-            WHERE cu.campaign_id = $campaignId
-            GROUP BY u.id, u.name, u.email
-        """.trimIndent()
-
-            println("Executing SQL: $sql")
-
-            val result = exec(sql) { rs ->
-                val out = mutableListOf<Map<String, Any>>()
-                while (rs.next()) {
-                    out += mapOf(
-                        "user_id" to rs.getInt("user_id"),
-                        "user_name" to rs.getString("user_name"),
-                        "user_email" to rs.getString("user_email"),
-                        "total_activities" to rs.getLong("total_activities"),
+            (CampaignsUsers innerJoin Users innerJoin Activities)
+                .select(
+                    Users.id,
+                    Users.name,
+                    Users.email,
+                    Activities.id.count()
+                )
+                .where { CampaignsUsers.campaignId eq campaignId }
+                .groupBy(Users.id, Users.name, Users.email)
+                .map { row ->
+                    mapOf(
+                        "user_id" to row[Users.id],
+                        "user_name" to row[Users.name],
+                        "user_email" to row[Users.email],
+                        "total_activities" to row[Activities.id.count()]
                     )
                 }
-                out
-            }
-            result ?: emptyList()
         }
     }
 
