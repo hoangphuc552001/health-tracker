@@ -20,17 +20,6 @@ object ActivityController {
     private val userDao = UserDAO()
     private val planDAO = PlanDAO()
 
-    /**
-     * Retrieves all activities from the database.
-     *
-     * @param ctx Javalin context containing the HTTP request and response
-     * @return Returns an empty list if no activities are found
-     */
-    fun getAllActivities(ctx: Context) {
-        val activities = activityDAO.getAll()
-        ctx.status(200)
-        ctx.json(activities)
-    }
 
     /**
      * Retrieves all activities for a specific user.
@@ -48,39 +37,6 @@ object ActivityController {
             ctx.json(activities)
         } else {
             throw UserNotFoundException("User with id ${ctx.pathParam("user-id")} not found")
-        }
-    }
-
-    /**
-     * Creates a new activity in the database.
-     *
-     * The activity data should be provided in the request body as JSON.
-     * Returns the created activity with the generated ID and HTTP status 201.
-     *
-     * @param ctx Javalin context containing the HTTP request and response
-     * Expected request body format: JSON with `description`, `duration`, `calories`, `started`, and `userId` fields
-     */
-    fun addActivity(ctx: Context) {
-        val activity = jsonToObject<Activity>(ctx.body())
-        val activityId = activityDAO.save(activity)
-        if (activityId != null) {
-            ctx.status(201)
-        }
-    }
-
-    /**
-     * Retrieves an activity by its unique ID.
-     *
-     * @param ctx Javalin context containing the HTTP request and response
-     * The activity ID should be provided as a path parameter: `{activity-id}`
-     * @throws ActivityNotFoundException if the activity with the specified ID is not found
-     */
-    fun getActivityById(ctx: Context) {
-        val activity = activityDAO.findByActivityId(ctx.pathParam("activity-id").toInt())
-        if (activity != null) {
-            ctx.json(activity)
-        } else {
-            throw ActivityNotFoundException("Activity with id ${ctx.pathParam("activity-id")} not found")
         }
     }
 
@@ -123,45 +79,6 @@ object ActivityController {
 
 
     /**
-     * Deletes an activity by its unique ID.
-     *
-     * @param ctx Javalin context containing the HTTP request and response
-     * The activity ID should be provided as a path parameter: `{activity-id}`
-     * Returns HTTP status 204 (No Content) whether the activity exists or not (idempotent)
-     */
-    fun deleteActivityById(ctx: Context) {
-        activityDAO.deleteByActivityId(ctx.pathParam("activity-id").toInt())
-        ctx.status(204)
-    }
-
-    /**
-     * Updates an existing activity by its unique ID.
-     *
-     * The updated activity data should be provided in the request body as JSON.
-     * Returns the updated activity and HTTP status 200 on successful update.
-     *
-     * @param ctx Javalin context containing the HTTP request and response
-     * The activity ID should be provided as a path parameter: `{activity-id}`
-     * Expected request body format: JSON with `description`, `duration`, `calories`, `started`, and `userId` fields
-     * @throws ActivityNotFoundException if the activity with the specified ID is not found
-     */
-    fun updateActivity(ctx: Context) {
-        val activityUpdates = jsonToObject<Activity>(ctx.body())
-        val updatedCount = activityDAO.updateByActivityId(
-            id = ctx.pathParam("activity-id").toInt(),
-            activity = activityUpdates
-        )
-        if (updatedCount > 0) {
-            val updatedActivity = activityDAO.findByActivityId(ctx.pathParam("activity-id").toInt())
-            if (updatedActivity != null) {
-                ctx.status(200)
-            }
-        } else {
-            throw ActivityNotFoundException("Activity with id ${ctx.pathParam("activity-id")} not found")
-        }
-    }
-
-    /**
      * Creates a new activity for a specific user.
      *
      * The activity data should be provided in the request body as JSON.
@@ -189,6 +106,7 @@ object ActivityController {
                     }
                 }
                 ctx.status(201)
+                ctx.json(savedActivity)
             } else {
                 throw ActivityNotFoundException("Failed to create activity for user with id $userId")
             }
