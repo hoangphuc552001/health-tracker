@@ -31,6 +31,7 @@ class ActivityDAOTest {
     private val activity1 = activities.get(0)
     private val activity2 = activities.get(1)
     private val activity3 = activities.get(2)
+    private val activity4 = activities.get(3)
 
 
     @Nested
@@ -39,14 +40,13 @@ class ActivityDAOTest {
         @Test
         fun `multiple activities added to table can be retrieved successfully`() {
             transaction {
-                //Arrange - create and populate tables with three users and three activities
                 populateUserTable()
                 val activityDAO = populateActivityTable()
-                //Act & Assert
-                assertEquals(3, activityDAO.getAll().size)
+                assertEquals(4, activityDAO.getAll().size)
                 assertEquals(activity1, activityDAO.findByActivityId(activity1.id))
                 assertEquals(activity2, activityDAO.findByActivityId(activity2.id))
                 assertEquals(activity3, activityDAO.findByActivityId(activity3.id))
+                assertEquals(activity4, activityDAO.findByActivityId(activity4.id))
             }
         }
     }
@@ -59,7 +59,7 @@ class ActivityDAOTest {
             transaction {
                 populateUserTable()
                 val activityDAO = populateActivityTable()
-                assertEquals(3, activityDAO.getAll().size)
+                assertEquals(4, activityDAO.getAll().size)
             }
         }
 
@@ -98,7 +98,7 @@ class ActivityDAOTest {
             transaction {
                 populateUserTable()
                 val activityDAO = populateActivityTable()
-                assertEquals(null, activityDAO.findByActivityId(4))
+                assertEquals(null, activityDAO.findByActivityId(5))
             }
         }
 
@@ -135,11 +135,11 @@ class ActivityDAOTest {
                 populateUserTable()
                 val activityDAO = populateActivityTable()
 
-                val activity4updated = Activity(id = 4, userId = 2, description = "Cardio", duration = 42,
+                val activity5updated = Activity(id = 5, userId = 2, description = "Cardio", duration = 42,
                     calories = 220, started = "2025-11-11T11:00:00".let { DateTime.parse(it) })
-                activityDAO.updateByActivityId(4, activity4updated)
-                assertEquals(null, activityDAO.findByActivityId(4))
-                assertEquals(3, activityDAO.getAll().size)
+                activityDAO.updateByActivityId(5, activity5updated)
+                assertEquals(null, activityDAO.findByActivityId(5))
+                assertEquals(4, activityDAO.getAll().size)
             }
         }
     }
@@ -153,9 +153,9 @@ class ActivityDAOTest {
                 populateUserTable()
                 val activityDAO = populateActivityTable()
 
-                assertEquals(3, activityDAO.getAll().size)
-                activityDAO.deleteByActivityId(4)
-                assertEquals(3, activityDAO.getAll().size)
+                assertEquals(4, activityDAO.getAll().size)
+                activityDAO.deleteByActivityId(5)
+                assertEquals(4, activityDAO.getAll().size)
             }
         }
 
@@ -165,9 +165,9 @@ class ActivityDAOTest {
                 populateUserTable()
                 val activityDAO = populateActivityTable()
 
-                assertEquals(3, activityDAO.getAll().size)
+                assertEquals(4, activityDAO.getAll().size)
                 activityDAO.deleteByActivityId(activity3.id)
-                assertEquals(2, activityDAO.getAll().size)
+                assertEquals(3, activityDAO.getAll().size)
             }
         }
 
@@ -178,9 +178,9 @@ class ActivityDAOTest {
                 populateUserTable()
                 val activityDAO = populateActivityTable()
 
-                assertEquals(3, activityDAO.getAll().size)
+                assertEquals(4, activityDAO.getAll().size)
                 activityDAO.deleteByUserId(3)
-                assertEquals(3, activityDAO.getAll().size)
+                assertEquals(4, activityDAO.getAll().size)
             }
         }
 
@@ -190,9 +190,47 @@ class ActivityDAOTest {
                 populateUserTable()
                 val activityDAO = populateActivityTable()
 
-                assertEquals(3, activityDAO.getAll().size)
+                assertEquals(4, activityDAO.getAll().size)
                 activityDAO.deleteByUserId(1)
-                assertEquals(1, activityDAO.getAll().size)
+                assertEquals(2, activityDAO.getAll().size)
+            }
+        }
+    }
+
+    @Nested
+    inner class GetActivityStats {
+
+        @Test
+        fun `getting activity stats for user with multiple activities returns correct aggregated data`() {
+            transaction {
+                populateUserTable()
+                val activityDAO = populateActivityTable()
+                val stats = activityDAO.getStatsByUser(1)
+                assertEquals(2L, stats["totalActivity"])
+                assertEquals(0.0, stats["totalDistance"])
+                assertEquals(75, stats["totalDuration"])
+                assertEquals(0.0, stats["avgPace"])
+                assertEquals(700, stats["totalCalories"])
+                assertEquals(0.0, stats["avgHeartRate"])
+            }
+        }
+    }
+
+    @Nested
+    inner class GetActivityTimeline {
+
+        @Test
+        fun `getting activity timeline for user within date range returns correct timeline data`() {
+            transaction {
+                populateUserTable()
+                val activityDAO = populateActivityTable()
+                val timeline = activityDAO.getActivityTimelineByUserId(1,
+                    "2026-01-01", "2026-01-31")
+                assertEquals(2, timeline.size)
+                assertEquals("2026-01-01", timeline[0].date)
+                assertEquals(1, timeline[0].totalActivities)
+                assertEquals("2026-01-02", timeline[1].date)
+                assertEquals(1, timeline[1].totalActivities)
             }
         }
     }
