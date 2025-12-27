@@ -113,15 +113,6 @@ class JavalinConfig {
                         patch("/status", isAdmin(UserController::updateUserStatus))
                     }
                 }
-                path("/activities") {
-                    get(ActivityController::getAllActivities)
-                    post(ActivityController::addActivity)
-                    path("/{activity-id}") {
-                        get(ActivityController::getActivityById)
-                        patch(ActivityController::updateActivity)
-                        delete(ActivityController::deleteActivityById)
-                    }
-                }
                 path("/campaigns") {
                     get(CampaignController::getAllCampaigns)
                     post(CampaignController::createCampaign)
@@ -174,7 +165,6 @@ class JavalinConfig {
         }
     }.apply {
         val userDao = UserDAO()
-        val isTestMode = System.getProperty("test.mode") == "true"
         before { ctx ->
             ctx.attribute("startTime", System.currentTimeMillis())
         }
@@ -184,9 +174,6 @@ class JavalinConfig {
                 return@before
             }
             if (path.startsWith("/api/v1/auth")) {
-                return@before
-            }
-            if (isTestMode) {
                 return@before
             }
             if (ctx.method() == HandlerType.OPTIONS) {

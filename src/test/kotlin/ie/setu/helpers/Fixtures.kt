@@ -1,35 +1,48 @@
 package ie.setu.helpers
 
-import ie.setu.domain.Activity
-import ie.setu.domain.Campaign
-import ie.setu.domain.Plan
+import com.auth0.jwt.JWT
+import com.auth0.jwt.algorithms.Algorithm
+import ie.setu.config.EnvironmentConfig
+import ie.setu.domain.*
 import ie.setu.domain.RunnerBodyMetric
-import ie.setu.domain.User
 import ie.setu.domain.repository.ActivityDAO
-import ie.setu.model.Activities
-import ie.setu.model.Campaigns
-import ie.setu.model.CampaignsUsers
-import ie.setu.model.Plans
-import ie.setu.model.RunnerBodyMetric as RunnerBodyMetricTable
-import ie.setu.model.Users
+import ie.setu.model.*
+import ie.setu.model.repository.UserDAO
 import ie.setu.repository.CampaignDAO
 import ie.setu.repository.PlanDAO
 import ie.setu.repository.RunnerBodyMetricDAO
-import ie.setu.model.repository.UserDAO
 import org.jetbrains.exposed.sql.SchemaUtils
 import org.joda.time.DateTime
 import java.math.BigDecimal
+import ie.setu.model.RunnerBodyMetric as RunnerBodyMetricTable
 
 
 val nonExistingEmail = "112233445566778testUser@xxxxx.xx"
 val validName = "Test User 1"
 val validEmail = "testuser1@test.com"
 
+val adminUserId = 1
+val adminEmail = "alice@wonderland.com"
+
+private var _adminJwtToken: String? = null
+
+val adminJwtToken: String
+    get() {
+        if (_adminJwtToken == null) {
+            val algorithm = Algorithm.HMAC256(EnvironmentConfig.JWT_SECRET)
+            _adminJwtToken = JWT.create()
+                .withSubject(adminUserId.toString())
+                .withClaim("email", adminEmail)
+                .withIssuedAt(java.util.Date())
+                .sign(algorithm)
+        }
+        return _adminJwtToken!!
+    }
+
 val users = arrayListOf(
-    User(id = 1, name = "Alice Wonderland", email = "alice@wonderland.com", lastLoginAt = null, status = "ACTIVE", role = "USER"),
+    User(id = 1, name = "Alice Wonderland", email = "alice@wonderland.com", lastLoginAt = null, status = "ACTIVE", role = "ADMIN"),
     User(id = 2, name = "Bob Cat", email = "bob@cat.ie", lastLoginAt = null, status = "ACTIVE", role = "USER"),
     User(id = 3, name = "Mary Contrary", email = "mary@contrary.com", lastLoginAt = null, status = "INACTIVE", role = "USER"),
-    User(id = 4, name = "Carol Singer", email = "carol@singer.com", lastLoginAt = null, status = "ACTIVE", role = "ADMIN")
 )
 
 val activities = arrayListOf(
@@ -98,4 +111,13 @@ fun populateRunnerMetricTable(): RunnerBodyMetricDAO {
 
 fun populateCampaignsUsersTable(): Unit {
     SchemaUtils.create(CampaignsUsers)
+}
+
+fun generateUserToken(userId: Int, email: String): String {
+    val algorithm = Algorithm.HMAC256(EnvironmentConfig.JWT_SECRET)
+    return JWT.create()
+        .withSubject(userId.toString())
+        .withClaim("email", email)
+        .withIssuedAt(java.util.Date())
+        .sign(algorithm)
 }
