@@ -46,7 +46,7 @@ jobs:
         with:
           name: application-jar-${{ github.sha }}
           path: target/*.jar
-          retention-days: 30
+          retention-days: 1
 
   deploy-dev:
     needs: build
