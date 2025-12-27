@@ -1,7 +1,6 @@
 package ie.setu.repository
 
 import ie.setu.domain.Activity
-import ie.setu.domain.repository.ActivityDAO
 import ie.setu.helpers.activities
 import ie.setu.helpers.populateActivityTable
 import ie.setu.helpers.populateUserTable

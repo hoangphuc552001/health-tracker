@@ -5,12 +5,8 @@ import com.auth0.jwt.algorithms.Algorithm
 import ie.setu.config.EnvironmentConfig
 import ie.setu.domain.*
 import ie.setu.domain.RunnerBodyMetric
-import ie.setu.domain.repository.ActivityDAO
 import ie.setu.model.*
-import ie.setu.model.repository.UserDAO
-import ie.setu.repository.CampaignDAO
-import ie.setu.repository.PlanDAO
-import ie.setu.repository.RunnerBodyMetricDAO
+import ie.setu.repository.*
 import org.jetbrains.exposed.sql.SchemaUtils
 import org.joda.time.DateTime
 import java.math.BigDecimal

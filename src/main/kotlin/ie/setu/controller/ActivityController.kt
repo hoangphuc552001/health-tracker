@@ -1,11 +1,11 @@
 package ie.setu.controller
 
 import ie.setu.domain.Activity
-import ie.setu.domain.repository.ActivityDAO
 import ie.setu.exception.ActivityNotFoundException
 import ie.setu.exception.UserNotFoundException
-import ie.setu.model.repository.UserDAO
+import ie.setu.repository.ActivityDAO
 import ie.setu.repository.PlanDAO
+import ie.setu.repository.UserDAO
 import ie.setu.utils.jsonToObject
 import io.javalin.http.Context
 

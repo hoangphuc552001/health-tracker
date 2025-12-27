@@ -59,16 +59,19 @@ class UserControllerTest {
     inner class ReadUsers {
         @Test
         fun `get all users from the database returns 200 `() {
-            val addResponse = addUser(validName, validEmail)
-            assertEquals(201, addResponse.status)
-            val response = Unirest.get(origin + "/api/v1/users/")
-                .header("Authorization", "Bearer $adminJwtToken")
-                .asString()
-            assertEquals(200, response.status)
-            val retrievedUsers: ArrayList<User> = jsonToObject(response.body.toString())
-            assertNotEquals(0, retrievedUsers.size)
-            val addedUser: User = jsonToObject(addResponse.body.toString())
-            deleteUser(addedUser.id)
+            transaction {
+                populateUserTable()
+                val addResponse = addUser(validName, validEmail)
+                assertEquals(201, addResponse.status)
+                val response = Unirest.get(origin + "/api/v1/users/")
+                    .header("Authorization", "Bearer $adminJwtToken")
+                    .asString()
+                assertEquals(200, response.status)
+                val retrievedUsers: ArrayList<User> = jsonToObject(response.body.toString())
+                assertNotEquals(0, retrievedUsers.size)
+                val addedUser: User = jsonToObject(addResponse.body.toString())
+                deleteUser(addedUser.id)
+            }
         }
 
         @Test
@@ -127,20 +130,26 @@ class UserControllerTest {
 
         @Test
         fun `getting a user by id`() {
-            val addResponse = addUser(validName, validEmail)
-            val addedUser: User = jsonToObject(addResponse.body.toString())
-            val retrieveResponse = retrieveUserById(addedUser.id)
-            assertEquals(200, retrieveResponse.status)
-            deleteUser(addedUser.id)
+            transaction {
+                populateUserTable()
+                val addResponse = addUser(validName, validEmail)
+                val addedUser: User = jsonToObject(addResponse.body.toString())
+                val retrieveResponse = retrieveUserById(addedUser.id)
+                assertEquals(200, retrieveResponse.status)
+                deleteUser(addedUser.id)
+            }
         }
 
         @Test
         fun `getting a user by email`() {
-            addUser(validName, validEmail)
-            val retrieveResponse = retrieveUserByEmail(validEmail)
-            assertEquals(200, retrieveResponse.status)
-            val retrievedUser: User = jsonToObject(retrieveResponse.body.toString())
-            deleteUser(retrievedUser.id)
+            transaction {
+                populateUserTable()
+                addUser(validName, validEmail)
+                val retrieveResponse = retrieveUserByEmail(validEmail)
+                assertEquals(200, retrieveResponse.status)
+                val retrievedUser: User = jsonToObject(retrieveResponse.body.toString())
+                deleteUser(retrievedUser.id)
+            }
         }
     }
 
@@ -148,17 +157,21 @@ class UserControllerTest {
     inner class CreateUsers {
         @Test
         fun `add a user `() {
-            val addResponse = addUser(validName, validEmail)
-            assertEquals(201, addResponse.status)
-            val retrieveResponse = retrieveUserByEmail(validEmail)
-            assertEquals(200, retrieveResponse.status)
-            val retrievedUser: User = jsonToObject(addResponse.body.toString())
-            assertEquals(validEmail, retrievedUser.email)
-            assertEquals(validName, retrievedUser.name)
-            assertEquals("ACTIVE", retrievedUser.status)
-            assertEquals("USER", retrievedUser.role)
-            val deleteResponse = deleteUser(retrievedUser.id)
-            assertEquals(204, deleteResponse.status)
+            transaction {
+                populateUserTable()
+                populateRunnerMetricTable()
+                val addResponse = addUser(validName, validEmail)
+                assertEquals(201, addResponse.status)
+                val retrieveResponse = retrieveUserByEmail(validEmail)
+                assertEquals(200, retrieveResponse.status)
+                val retrievedUser: User = jsonToObject(addResponse.body.toString())
+                assertEquals(validEmail, retrievedUser.email)
+                assertEquals(validName, retrievedUser.name)
+                assertEquals("ACTIVE", retrievedUser.status)
+                assertEquals("USER", retrievedUser.role)
+                val deleteResponse = deleteUser(retrievedUser.id)
+                assertEquals(204, deleteResponse.status)
+            }
         }
 
         @Test
@@ -255,15 +268,21 @@ class UserControllerTest {
     inner class DeleteUsers {
         @Test
         fun `deleting a user fail`() {
-            assertEquals(404, deleteUser(-1).status)
+           transaction {
+               populateUserTable()
+               assertEquals(404, deleteUser(-1).status)
+           }
         }
 
         @Test
         fun `deleting a user ok`() {
-            val addedResponse = addUser(validName, validEmail)
-            val addedUser: User = jsonToObject(addedResponse.body.toString())
-            assertEquals(204, deleteUser(addedUser.id).status)
-            assertEquals(404, retrieveUserById(addedUser.id).status)
+            transaction {
+                populateUserTable()
+                val addedResponse = addUser(validName, validEmail)
+                val addedUser: User = jsonToObject(addedResponse.body.toString())
+                assertEquals(204, deleteUser(addedUser.id).status)
+                assertEquals(404, retrieveUserById(addedUser.id).status)
+            }
         }
 
         @Test

@@ -6,7 +6,6 @@ import ie.setu.helpers.nonExistingEmail
 import ie.setu.helpers.populateUserTable
 import ie.setu.helpers.users
 import ie.setu.model.Users
-import ie.setu.model.repository.UserDAO
 import junit.framework.TestCase.assertEquals
 import org.jetbrains.exposed.sql.Database
 import org.jetbrains.exposed.sql.SchemaUtils

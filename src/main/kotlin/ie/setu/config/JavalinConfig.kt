@@ -14,7 +14,7 @@ import ie.setu.exception.ActivityNotFoundException
 import ie.setu.exception.GlobalExceptionHandler
 import ie.setu.exception.UserNotFoundException
 import ie.setu.exception.ValidationException
-import ie.setu.model.repository.UserDAO
+import ie.setu.repository.UserDAO
 import ie.setu.utils.JwtUtils
 import ie.setu.utils.jsonObjectMapper
 import ie.setu.utils.LogClient

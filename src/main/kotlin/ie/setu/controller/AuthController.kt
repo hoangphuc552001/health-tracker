@@ -5,7 +5,7 @@ import ie.setu.dto.request.AuthSignupRequestDto
 import ie.setu.dto.response.AuthResponseDto
 import ie.setu.dto.response.ApiResponseDto
 import ie.setu.dto.response.AuthUserResponseDto
-import ie.setu.model.repository.AuthUserDAO
+import ie.setu.repository.AuthUserDAO
 import ie.setu.repository.RunnerBodyMetricDAO
 import ie.setu.utils.JwtUtils
 import ie.setu.utils.jsonToObject
