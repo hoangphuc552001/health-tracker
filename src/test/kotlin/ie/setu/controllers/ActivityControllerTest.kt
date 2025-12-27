@@ -4,18 +4,21 @@ import ie.setu.domain.Activity
 import ie.setu.domain.User
 import ie.setu.helpers.ServerContainer
 import ie.setu.helpers.adminJwtToken
+import ie.setu.helpers.populateActivityTable
+import ie.setu.helpers.populatePlanTable
+import ie.setu.helpers.populateRunnerMetricTable
+import ie.setu.helpers.populateUserTable
 import ie.setu.helpers.validEmail
 import ie.setu.helpers.validName
 import ie.setu.utils.jsonToObject
-import kong.unirest.core.Unirest
 import kong.unirest.core.HttpResponse
 import kong.unirest.core.JsonNode
+import kong.unirest.core.Unirest
+import org.jetbrains.exposed.sql.transactions.transaction
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Nested
-import org.junit.jupiter.api.TestInstance
 import org.junit.jupiter.api.Test
-
+import org.junit.jupiter.api.TestInstance
 
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -105,6 +108,9 @@ class ActivityControllerTest {
 
         @Test
         fun `get activities by user id when user does not exist returns 404 response`() {
+            populateUserTable()
+            populateRunnerMetricTable()
+            populatePlanTable()
             val userId = Integer.MIN_VALUE
 
             val retrieveResponse = retrieveActivitiesByUserId(userId)
@@ -114,6 +120,9 @@ class ActivityControllerTest {
 
         @Test
         fun `get activities by user id when user exists but has no activities returns 200 with empty list response`() {
+            populateUserTable()
+            populateRunnerMetricTable()
+            populatePlanTable()
             val addUserResponse = addUser(validName, validEmail)
             val addedUser: User = jsonToObject(addUserResponse.body.toString())
 
@@ -128,24 +137,33 @@ class ActivityControllerTest {
 
         @Test
         fun `getting activities by user id when user has activities, returns a 200 response`() {
-            val addUserResponse = addUser(validName, validEmail)
-            val addedUser: User = jsonToObject(addUserResponse.body.toString())
-            val addActivityResponse = addActivityByUserId(addedUser.id, "Running", 30.0, 300, "2024-01-01T10:00:00")
-            val addedActivity: Activity = jsonToObject(addActivityResponse.body.toString())
+            transaction {
+                populateUserTable()
+                populateRunnerMetricTable()
+                populatePlanTable()
+                val addUserResponse = addUser(validName, validEmail)
+                val addedUser: User = jsonToObject(addUserResponse.body.toString())
+                val addActivityResponse = addActivityByUserId(addedUser.id, "Running", 30.0, 300, "2024-01-01T10:00:00")
+                val addedActivity: Activity = jsonToObject(addActivityResponse.body.toString())
 
-            val retrieveResponse = retrieveActivitiesByUserId(addedUser.id)
-            assertEquals(200, retrieveResponse.status)
+                val retrieveResponse = retrieveActivitiesByUserId(addedUser.id)
+                assertEquals(200, retrieveResponse.status)
 
-            val activities: List<Activity> = jsonToObject(retrieveResponse.body.toString())
-            assertEquals(1, activities.size)
-            assertEquals("Running", activities[0].description)
+                val activities: List<Activity> = jsonToObject(retrieveResponse.body.toString())
+                assertEquals(1, activities.size)
+                assertEquals("Running", activities[0].description)
 
-            deleteActivityByUserId(addedUser.id, addedActivity.id)
-            deleteUser(addedUser.id)
+                deleteActivityByUserId(addedUser.id, addedActivity.id)
+                deleteUser(addedUser.id)
+            }
         }
 
         @Test
         fun `get activity stats by user id when user does not exist returns 404 response`() {
+            populateUserTable()
+            populateRunnerMetricTable()
+            populatePlanTable()
+            populateActivityTable()
             val userId = Integer.MIN_VALUE
 
             val statsResponse = getActivityStatsByUserId(userId)
@@ -155,6 +173,9 @@ class ActivityControllerTest {
 
         @Test
         fun `get activity stats by user id when user exists returns 200 response with stats`() {
+            populateUserTable()
+            populateRunnerMetricTable()
+            populatePlanTable()
             val addUserResponse = addUser(validName, validEmail)
             val addedUser: User = jsonToObject(addUserResponse.body.toString())
 
@@ -166,6 +187,9 @@ class ActivityControllerTest {
 
         @Test
         fun `get activity timeline by user id when user does not exist returns 404 response`() {
+            populateUserTable()
+            populateRunnerMetricTable()
+            populatePlanTable()
             val userId = Integer.MIN_VALUE
             val startDate = "2024-01-01"
             val endDate = "2024-01-31"
@@ -177,6 +201,9 @@ class ActivityControllerTest {
 
         @Test
         fun `get activity timeline by user id when user exists returns 200 response with timeline data`() {
+            populateUserTable()
+            populateRunnerMetricTable()
+            populatePlanTable()
             val addUserResponse = addUser(validName, validEmail)
             val addedUser: User = jsonToObject(addUserResponse.body.toString())
             val startDate = "2024-01-01"
@@ -193,19 +220,23 @@ class ActivityControllerTest {
     inner class CreateActivities {
         @Test
         fun `add an activity for user with correct details returns a 201 response`() {
-            val addUserResponse = addUser(validName, validEmail)
-            val addedUser: User = jsonToObject(addUserResponse.body.toString())
-
-            val addActivityResponse = addActivityByUserId(addedUser.id, "Running", 30.0, 300, "2024-01-01T10:00:00")
-            assertEquals(201, addActivityResponse.status)
-
-            val addedActivity: Activity = jsonToObject(addActivityResponse.body.toString())
-            assertEquals("Running", addedActivity.description)
-            assertEquals(30, addedActivity.duration)
-            assertEquals(300, addedActivity.calories)
-            assertEquals(addedUser.id, addedActivity.userId)
-            deleteActivityByUserId(addedUser.id, addedActivity.id)
-            deleteUser(addedUser.id)
+            transaction {
+                populateUserTable() // Add this FIRST to create users that plans reference
+                populateRunnerMetricTable()
+                populatePlanTable() // Now this can reference existing users
+                populateActivityTable()
+                val addUserResponse = addUser(validName, validEmail)
+                val addedUser: User = jsonToObject(addUserResponse.body.toString())
+                val addActivityResponse = addActivityByUserId(addedUser.id, "Running", 30.0, 300, "2024-01-01T10:00:00")
+                assertEquals(201, addActivityResponse.status)
+                val addedActivity: Activity = jsonToObject(addActivityResponse.body.toString())
+                assertEquals("Running", addedActivity.description)
+                assertEquals(30, addedActivity.duration)
+                assertEquals(300, addedActivity.calories)
+                assertEquals(addedUser.id, addedActivity.userId)
+                deleteActivityByUserId(addedUser.id, addedActivity.id)
+                deleteUser(addedUser.id)
+            }
         }
     }
 
@@ -213,20 +244,24 @@ class ActivityControllerTest {
     inner class UpdateActivities {
         @Test
         fun `updating an activity by user id when it exists, returns a 200 response`() {
-            val addUserResponse = addUser(validName, validEmail)
-            val addedUser: User = jsonToObject(addUserResponse.body.toString())
-            val addActivityResponse = addActivityByUserId(addedUser.id, "Running", 30.0, 300, "2024-01-01T10:00:00")
-            val addedActivity: Activity = jsonToObject(addActivityResponse.body.toString())
-            val updateResponse = updateActivityByUserId(addedUser.id, addedActivity.id, "Updated Running", 35.0, 350, "2024-01-01T10:00:00")
-            assertEquals(200, updateResponse.status)
-            val retrieveResponse = retrieveActivitiesByUserId(addedUser.id)
-            val activities: List<Activity> = jsonToObject(retrieveResponse.body.toString())
-            assertEquals(1, activities.size)
-            assertEquals("Updated Running", activities[0].description)
-            assertEquals(35, activities[0].duration)
-            assertEquals(350, activities[0].calories)
-            deleteActivityByUserId(addedUser.id, addedActivity.id)
-            deleteUser(addedUser.id)
+            transaction {
+                populateUserTable() // Add this FIRST to create users that plans reference
+                populatePlanTable()
+                val addUserResponse = addUser(validName, validEmail)
+                val addedUser: User = jsonToObject(addUserResponse.body.toString())
+                val addActivityResponse = addActivityByUserId(addedUser.id, "Running", 30.0, 300, "2024-01-01T10:00:00")
+                val addedActivity: Activity = jsonToObject(addActivityResponse.body.toString())
+                val updateResponse = updateActivityByUserId(addedUser.id, addedActivity.id, "Updated Running", 35.0, 350, "2024-01-01T10:00:00")
+                assertEquals(200, updateResponse.status)
+                val retrieveResponse = retrieveActivitiesByUserId(addedUser.id)
+                val activities: List<Activity> = jsonToObject(retrieveResponse.body.toString())
+                assertEquals(1, activities.size)
+                assertEquals("Updated Running", activities[0].description)
+                assertEquals(35, activities[0].duration)
+                assertEquals(350, activities[0].calories)
+                deleteActivityByUserId(addedUser.id, addedActivity.id)
+                deleteUser(addedUser.id)
+            }
         }
 
         @Test
@@ -251,15 +286,19 @@ class ActivityControllerTest {
 
         @Test
         fun `deleting an activity by user id when it exists, returns a 204 response`() {
-            val addUserResponse = addUser(validName, validEmail)
-            val addedUser: User = jsonToObject(addUserResponse.body.toString())
-            val addActivityResponse = addActivityByUserId(addedUser.id, "Running", 30.0, 300, "2024-01-01T10:00:00")
-            val addedActivity: Activity = jsonToObject(addActivityResponse.body.toString())
-            assertEquals(204, deleteActivityByUserId(addedUser.id, addedActivity.id).status)
-            val retrieveResponse = retrieveActivitiesByUserId(addedUser.id)
-            val activities: List<Activity> = jsonToObject(retrieveResponse.body.toString())
-            assertEquals(0, activities.size)
-            deleteUser(addedUser.id)
+            transaction {
+                populateUserTable() // Add this FIRST to create users that plans reference
+                populatePlanTable()
+                val addUserResponse = addUser(validName, validEmail)
+                val addedUser: User = jsonToObject(addUserResponse.body.toString())
+                val addActivityResponse = addActivityByUserId(addedUser.id, "Running", 30.0, 300, "2024-01-01T10:00:00")
+                val addedActivity: Activity = jsonToObject(addActivityResponse.body.toString())
+                assertEquals(204, deleteActivityByUserId(addedUser.id, addedActivity.id).status)
+                val retrieveResponse = retrieveActivitiesByUserId(addedUser.id)
+                val activities: List<Activity> = jsonToObject(retrieveResponse.body.toString())
+                assertEquals(0, activities.size)
+                deleteUser(addedUser.id)
+            }
         }
     }
 }

@@ -23,8 +23,8 @@ object ServerContainer {
             password = ""
         )
         transaction {
-            SchemaUtils.create(Users, Activities)
             populateUserTable()
+            populateActivityTable()
         }
     }
 
