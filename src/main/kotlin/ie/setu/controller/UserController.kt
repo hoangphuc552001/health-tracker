@@ -1,12 +1,11 @@
 package ie.setu.controller
 
-import ie.setu.controller.UserController.userDao
 import ie.setu.domain.User
 import ie.setu.dto.response.UserResponseDto
 import ie.setu.dto.response.UserWithMetricsResponseDto
 import ie.setu.exception.UserNotFoundException
-import ie.setu.model.repository.UserDAO
 import ie.setu.repository.RunnerBodyMetricDAO
+import ie.setu.repository.UserDAO
 import ie.setu.utils.jsonToObject
 import io.javalin.http.Context
 import org.joda.time.format.DateTimeFormat

@@ -1,4 +1,4 @@
-package ie.setu.domain.repository
+package ie.setu.repository
 
 import ie.setu.domain.Activity
 import ie.setu.dto.response.ActivityTimelineDto

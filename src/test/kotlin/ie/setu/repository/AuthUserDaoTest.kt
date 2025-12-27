@@ -1,10 +1,8 @@
 package ie.setu.repository
 
 import ie.setu.helpers.populateUserTable
-import ie.setu.model.repository.AuthUserDAO
 import junit.framework.TestCase.assertEquals
 import org.jetbrains.exposed.sql.Database
-import org.jetbrains.exposed.sql.SchemaUtils
 import org.jetbrains.exposed.sql.transactions.transaction
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Nested

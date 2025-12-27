@@ -1,4 +1,4 @@
-package ie.setu.model.repository
+package ie.setu.repository
 
 import ie.setu.model.Users
 import org.jetbrains.exposed.sql.insert

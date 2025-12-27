@@ -5,8 +5,8 @@ import ie.setu.domain.User
 import ie.setu.dto.response.PlanDtoResp
 import ie.setu.exception.PlanNotFoundException
 import ie.setu.exception.UserNotFoundException
-import ie.setu.model.repository.UserDAO
 import ie.setu.repository.PlanDAO
+import ie.setu.repository.UserDAO
 import ie.setu.utils.jsonToObject
 import io.javalin.http.Context
 
