@@ -1,0 +1,1974 @@
+openapi: 3.0.3
+info:
+  version: 1.0.0
+  title: Health Tracker API
+  description: REST API for managing users in the Health Tracker app.
+  contact:
+    name: Le Hoang Phuc
+    email: 20115747@setu.ie
+servers:
+  - url: https://health-tracker-rest-msc-agile-sem1-25-hle.apps.ocp-setu.waltoninstitute.ie/
+    description: Development server
+
+tags:
+  - name: Users
+    description: User CRUD and lookup
+  - name: Activities
+    description: Activity CRUD and lookup
+  - name: User Activities
+    description: Activity management for specific users
+  - name: Auth
+    description: Authentication (signup, login, logout)
+  - name: Campaigns
+    description: Campaign management and leaderboards
+
+paths:
+  /api/v1/auth/signup:
+    post:
+      tags: [Auth]
+      summary: Signup (create user and return JWT)
+      operationId: signup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthSignupRequest'
+            examples:
+              sample:
+                value:
+                  name: Joe Soap
+                  email: joe@soap.com
+                  password: secret123
+      responses:
+        '201':
+          description: Signup successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseAuthResponse'
+              examples:
+                success:
+                  summary: Successful signup response
+                  value:
+                    success: true
+                    message: Signup successful
+                    timestamp: 1700000000
+                    data:
+                      token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                      user:
+                        userId: 1
+                        name: Joe Soap
+                        email: joe@soap.com
+        '409':
+          description: Email already in use
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v1/me:
+    get:
+      tags: [Users]
+      summary: Get current authenticated user
+      operationId: getCurrentUser
+      security:
+        - BearerAuth: []
+      parameters:
+        - in: header
+          name: Authorization
+          required: true
+          description: Bearer token for authentication
+          schema:
+            type: string
+            example: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+      responses:
+        '200':
+          description: Current user information with runner metrics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserWithMetrics'
+              examples:
+                sample:
+                  value:
+                    id: 1
+                    name: Joe Soap
+                    email: joe@soap.com
+                    lastLoginAt: "2024-01-01T10:00:00"
+                    status: ACTIVE
+                    role: USER
+                    runnerMetrics:
+                      heightCm: 175.5
+                      weightKg: 70.0
+                      bodyFatPct: 15.5
+                      gender: Male
+                      dateOfBirth: "1990-01-01T00:00:00"
+        '401':
+          description: Unauthorized (missing or invalid token)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Login and obtain JWT
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthLoginRequest'
+            examples:
+              sample:
+                value:
+                  email: joe@soap.com
+                  password: secret123
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseAuthResponse'
+              examples:
+                success:
+                  summary: Successful login response
+                  value:
+                    success: true
+                    message: Login successful
+                    timestamp: 1700000000
+                    data:
+                      token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                      user:
+                        userId: 1
+                        name: Joe Soap
+                        email: joe@soap.com
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseError'
+        '403':
+          description: User not allowed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v1/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Logout (blacklist token)
+      operationId: logout
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseBoolean'
+        '400':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/v1/users:
+    get:
+      tags: [Users]
+      summary: List users
+      operationId: listUsers
+      responses:
+        '200':
+          description: A list of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+              examples:
+                sample:
+                  value:
+                    - id: 1
+                      name: Joe Soap
+                      email: joe@soap.com
+                    - id: 2
+                      name: Jane Doe
+                      email: jane@doe.com
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags: [Users]
+      summary: Create user
+      operationId: createUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserCreate'
+            examples:
+              create:
+                value:
+                  name: Joe Soap
+                  email: joe@soap.com
+      responses:
+        '201':
+          description: User created
+          headers:
+            Location:
+              description: URL to the created resource
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              examples:
+                created:
+                  value:
+                    id: 3
+                    name: Joe Soap
+                    email: joe@soap.com
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Email already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                conflict:
+                  value:
+                    code: 409
+                    message: Email already in use
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      tags: [Users]
+      summary: Update current authenticated user (profile and runner metrics)
+      operationId: updateCurrentUser
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdate'
+            examples:
+              updateProfileAndMetrics:
+                value:
+                  name: "Updated Name"
+                  heightCm: 180.0
+                  weightKg: 75.0
+                  bodyFatPct: 18.0
+                  gender: "Male"
+                  dateOfBirth: "01-01-1990"
+      responses:
+        '204':
+          description: User and/or runner metrics updated successfully (no content)
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Unauthorized (missing or invalid token)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseError'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v1/users/{user-id}:
+    get:
+      tags: [Users]
+      summary: Get user by ID
+      operationId: getUserById
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      responses:
+        '200':
+          description: User found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              examples:
+                sample:
+                  value:
+                    id: 1
+                    name: Joe Soap
+                    email: joe@soap.com
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags: [Users]
+      summary: Delete user
+      operationId: deleteUser
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      responses:
+        '204':
+          description: User deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    patch:
+      tags: [Users]
+      summary: Update user (partial)
+      operationId: updateUser
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserUpdate'
+            examples:
+              rename:
+                value:
+                  name: Joseph Soap
+      responses:
+        '200':
+          description: User updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              examples:
+                updated:
+                  value:
+                    id: 1
+                    name: Joseph Soap
+                    email: joe@soap.com
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Email already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                conflict:
+                  value:
+                    code: 409
+                    message: Email already in use
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v1/users/{user-id}/status:
+    patch:
+      tags: [Users]
+      summary: Update user status (admin only)
+      operationId: updateUserStatus
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [ACTIVE, INACTIVE]
+                  example: ACTIVE
+      responses:
+        '204':
+          description: User status updated successfully (no content)
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Unauthorized (missing or invalid token)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseError'
+        '403':
+          description: Forbidden (admin access required)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponseError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v1/users/email/{email}:
+    get:
+      tags: [Users]
+      summary: Get user by email
+      operationId: getUserByEmail
+      parameters:
+        - $ref: '#/components/parameters/EmailPath'
+      responses:
+        '200':
+          description: User found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+              examples:
+                sample:
+                  value:
+                    id: 2
+                    name: Jane Doe
+                    email: jane@doe.com
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v1/activities:
+    get:
+      tags: [Activities]
+      summary: List all activities
+      operationId: listActivities
+      responses:
+        '200':
+          description: A list of activities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Activity'
+              examples:
+                sample:
+                  value:
+                    - id: 1
+                      description: Running
+                      duration: 30.0
+                      calories: 300
+                      started: "2024-01-01T10:00:00"
+                      userId: 1
+                    - id: 2
+                      description: Cycling
+                      duration: 45.0
+                      calories: 400
+                      started: "2024-01-02T14:00:00"
+                      userId: 1
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags: [Activities]
+      summary: Create activity
+      operationId: createActivity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivityCreate'
+            examples:
+              create:
+                value:
+                  description: Running
+                  duration: 30.0
+                  calories: 300
+                  started: "2024-01-01T10:00:00"
+                  userId: 1
+      responses:
+        '201':
+          description: Activity created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Activity'
+              examples:
+                created:
+                  value:
+                    id: 1
+                    description: Running
+                    duration: 30.0
+                    calories: 300
+                    started: "2024-01-01T10:00:00"
+                    userId: 1
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v1/activities/{activity-id}:
+    get:
+      tags: [Activities]
+      summary: Get activity by ID
+      operationId: getActivityById
+      parameters:
+        - $ref: '#/components/parameters/ActivityIdPath'
+      responses:
+        '200':
+          description: Activity found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Activity'
+              examples:
+                sample:
+                  value:
+                    id: 1
+                    description: Running
+                    duration: 30.0
+                    calories: 300
+                    started: "2024-01-01T10:00:00"
+                    userId: 1
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags: [Activities]
+      summary: Delete activity
+      operationId: deleteActivity
+      parameters:
+        - $ref: '#/components/parameters/ActivityIdPath'
+      responses:
+        '204':
+          description: Activity deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    patch:
+      tags: [Activities]
+      summary: Update activity (partial)
+      operationId: updateActivity
+      parameters:
+        - $ref: '#/components/parameters/ActivityIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivityUpdate'
+            examples:
+              update:
+                value:
+                  description: Updated Running
+                  duration: 35.0
+                  calories: 350
+      responses:
+        '200':
+          description: Activity updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Activity'
+              examples:
+                updated:
+                  value:
+                    id: 1
+                    description: Updated Running
+                    duration: 35.0
+                    calories: 350
+                    started: "2024-01-01T10:00:00"
+                    userId: 1
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v1/users/{user-id}/activities:
+    get:
+      tags: [User Activities]
+      summary: Get activities by user ID
+      operationId: getActivitiesByUserId
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      responses:
+        '200':
+          description: List of activities for the user
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Activity'
+              examples:
+                sample:
+                  value:
+                    - id: 1
+                      description: Running
+                      duration: 30.0
+                      calories: 300
+                      started: "2024-01-01T10:00:00"
+                      userId: 1
+                    - id: 2
+                      description: Cycling
+                      duration: 45.0
+                      calories: 400
+                      started: "2024-01-02T14:00:00"
+                      userId: 1
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags: [User Activities]
+      summary: Delete a specific activity for a user
+      operationId: deleteActivityByUserId
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+        - in: query
+          name: activityId
+          required: true
+          description: ID of the activity to delete
+          schema:
+            type: integer
+            example: 10
+      responses:
+        '204':
+          description: Activity deleted successfully
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags: [User Activities]
+      summary: Create activity for a specific user
+      operationId: addActivityByUserId
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivityCreate'
+            examples:
+              create:
+                value:
+                  description: Morning Run
+                  duration: 30
+                  calories: 350
+                  started: "2024-12-07T06:30:00"
+                  userId: 1
+                  activityType: Running
+                  distanceKm: 5.2
+                  paceMinPerKm: 5.77
+                  elevationGainM: 45
+                  averageHeartRate: 145
+                  maxHeartRate: 165
+                  perceivedEffort: 7
+                  weatherCondition: Clear
+                  temperatureC: 15.5
+                  location: Central Park
+                  notes: Felt great
+      responses:
+        '201':
+          description: Activity created for user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Activity'
+              examples:
+                created:
+                  value:
+                    id: 10
+                    userId: 1
+                    description: Morning Run
+                    duration: 30
+                    calories: 350
+                    started: "2024-12-07T06:30:00"
+                    activityType: Running
+                    distanceKm: 5.2
+                    paceMinPerKm: 5.77
+                    elevationGainM: 45
+                    averageHeartRate: 145
+                    maxHeartRate: 165
+                    perceivedEffort: 7
+                    weatherCondition: Clear
+                    temperatureC: 15.5
+                    location: Central Park
+                    notes: Felt great
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      tags: [User Activities]
+      summary: Update activity for a specific user
+      operationId: updateActivityByUserId
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+        - in: query
+          name: activityId
+          required: true
+          description: ID of the activity to update
+          schema:
+            type: integer
+            example: 10
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivityUpdate'
+            examples:
+              update:
+                value:
+                  description: Updated Morning Run
+                  duration: 32
+                  calories: 360
+                  started: "2024-12-07T06:30:00"
+                  activityType: Running
+                  distanceKm: 5.5
+                  notes: Updated notes
+      responses:
+        '200':
+          description: Activity updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Activity'
+              examples:
+                updated:
+                  value:
+                    id: 10
+                    userId: 1
+                    description: Updated Morning Run
+                    duration: 32
+                    calories: 360
+                    started: "2024-12-07T06:30:00"
+                    activityType: Running
+                    distanceKm: 5.5
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v1/users/{user-id}/activities/stats:
+    get:
+      tags: [User Activities]
+      summary: Get aggregated activity statistics for a user
+      operationId: getActivityStatsByUserId
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      responses:
+        '200':
+          description: Activity statistics for the user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivityStats'
+              examples:
+                sample:
+                  value:
+                    totalActivity: 25
+                    totalDistance: 150.5
+                    totalDuration: 1200.0
+                    avgPace: 5.3
+                    totalCalories: 8500
+                    avgHeartRate: 142.5
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v1/users/{user-id}/activities/timeline:
+    get:
+      tags: [User Activities]
+      summary: Get activity timeline data for chart visualization
+      operationId: getActivityTimelineByUserId
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+        - in: query
+          name: startDate
+          required: true
+          description: Start date of the range (inclusive) in yyyy-MM-dd format
+          schema:
+            type: string
+            format: date
+            example: "2024-01-01"
+        - in: query
+          name: endDate
+          required: true
+          description: End date of the range (inclusive) in yyyy-MM-dd format
+          schema:
+            type: string
+            format: date
+            example: "2024-01-31"
+      responses:
+        '200':
+          description: Activity timeline data grouped by date
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ActivityTimelineItem'
+              examples:
+                sample:
+                  value:
+                    - date: "2024-01-01"
+                      totalActivities: 2
+                    - date: "2024-01-05"
+                      totalActivities: 1
+                    - date: "2024-01-10"
+                      totalActivities: 3
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v1/users/{user-id}/plans:
+    get:
+      tags: [User Activities]
+      summary: Get plans for a user
+      operationId: getPlansByUserId
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      responses:
+        '200':
+          description: List of plans for the user
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PlanDtoResp'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags: [User Activities]
+      summary: Assign a plan to a user
+      operationId: assignPlanForUser
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanCreate'
+            examples:
+              sample:
+                value:
+                  name: Marathon Training Plan
+                  description: 16-week marathon preparation program
+                  startDate: "2024-01-01"
+                  endDate: "2024-04-30"
+                  minDistanceKm: 42.195
+                  minDurationMin: 240
+                  minCalories: 3000
+                  minActivityCount: 3
+                  status: ACTIVE
+                  createdBy: 1
+                  assignTo: ""
+      responses:
+        '201':
+          description: Plan assigned
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      tags: [User Activities]
+      summary: Update a user's plan
+      operationId: updatePlanForUser
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+        - in: query
+          name: planId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlanCreate'
+      responses:
+        '200':
+          description: Plan updated
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags: [User Activities]
+      summary: Delete a plan for a user
+      operationId: deletePlanForUser
+      parameters:
+        - $ref: '#/components/parameters/UserIdPath'
+        - in: query
+          name: planId
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Plan deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v1/campaigns:
+    get:
+      tags: [Campaigns]
+      summary: List campaigns
+      operationId: getAllCampaigns
+      responses:
+        '200':
+          description: List of campaigns
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Campaign'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags: [Campaigns]
+      summary: Create campaign
+      operationId: createCampaign
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignCreate'
+      responses:
+        '201':
+          description: Campaign created
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v1/campaigns/my:
+    get:
+      tags: [Campaigns]
+      summary: Get campaigns for current authenticated user
+      operationId: getMyCampaigns
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Campaigns for current user
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Campaign'
+        '401':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /api/v1/campaigns/{campaign-id}:
+    get:
+      tags: [Campaigns]
+      summary: Get campaign by id
+      operationId: getCampaignById
+      parameters:
+        - in: path
+          name: campaign-id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Campaign found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/campaigns/{campaign-id}/join:
+    post:
+      tags: [Campaigns]
+      summary: Join campaign
+      operationId: joinCampaign
+      parameters:
+        - in: path
+          name: campaign-id
+          required: true
+          schema:
+            type: integer
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Joined campaign
+        '409':
+          description: Already joined
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/campaigns/{campaign-id}/users:
+    get:
+      tags: [Campaigns]
+      summary: Get users in campaign
+      operationId: getUsersInCampaign
+      parameters:
+        - in: path
+          name: campaign-id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Users in campaign
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/campaigns/{campaign-id}/leaderboard:
+    get:
+      tags: [Campaigns]
+      summary: Get campaign leaderboard
+      operationId: getCampaignLeaderboard
+      parameters:
+        - in: path
+          name: campaign-id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Campaign leaderboard
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CampaignLeaderboard'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    UserIdPath:
+      in: path
+      name: user-id
+      required: true
+      description: Numeric user identifier
+      schema:
+        type: integer
+        format: int64
+        example: 3232
+    EmailPath:
+      in: path
+      name: email
+      required: true
+      description: Email address of the user
+      schema:
+        type: string
+        format: email
+        example: joe@soap.com
+    ActivityIdPath:
+      in: path
+      name: activity-id
+      required: true
+      description: Numeric activity identifier
+      schema:
+        type: integer
+        format: int64
+        example: 1
+
+  responses:
+    BadRequest:
+      description: Invalid input or malformed request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            bad:
+              value:
+                code: 400
+                message: Request body validation failed
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            missing:
+              value:
+                code: 404
+                message: User not found
+    ServerError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            boom:
+              value:
+                code: 500
+                message: Unexpected error
+
+  schemas:
+    ApiResponseBase:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: Operation successful
+        timestamp:
+          type: integer
+          format: int64
+    ApiResponseError:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseBase'
+        - type: object
+          properties:
+            data:
+              nullable: true
+    ApiResponseAuthResponse:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseBase'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/AuthResponse'
+    ApiResponseBoolean:
+      allOf:
+        - $ref: '#/components/schemas/ApiResponseBase'
+        - type: object
+          properties:
+            data:
+              type: boolean
+              example: true
+    AuthSignupRequest:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+          example: Joe Soap
+        email:
+          type: string
+          format: email
+          example: joe@soap.com
+    UserWithMetrics:
+      type: object
+      required: [id, name, email]
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        name:
+          type: string
+          example: Joe Soap
+        email:
+          type: string
+          format: email
+          example: joe@soap.com
+        lastLoginAt:
+          type: string
+          format: date-time
+          nullable: true
+          example: "2024-01-01T10:00:00"
+        status:
+          type: string
+          example: ACTIVE
+        role:
+          type: string
+          example: USER
+        runnerMetrics:
+          $ref: '#/components/schemas/RunnerMetrics'
+    RunnerMetrics:
+      type: object
+      nullable: true
+      properties:
+        heightCm:
+          type: number
+          format: double
+          nullable: true
+          example: 175.5
+        weightKg:
+          type: number
+          format: double
+          nullable: true
+          example: 70.0
+        bodyFatPct:
+          type: number
+          format: double
+          nullable: true
+          example: 15.5
+        gender:
+          type: string
+          nullable: true
+          example: Male
+        dateOfBirth:
+          type: string
+          format: date-time
+          nullable: true
+          example: "1990-01-01T00:00:00"
+        profileBio:
+          type: string
+          nullable: true
+          example: "Passionate runner and fitness enthusiast"
+        primaryClub:
+          type: string
+          nullable: true
+          example: "City Running Club"
+        heartRate:
+          type: integer
+          nullable: true
+          example: 72
+        location:
+          type: string
+          nullable: true
+          example: "Dublin, Ireland"
+        password:
+          type: string
+          format: password
+          example: secret123
+    AuthLoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+          example: joe@soap.com
+        password:
+          type: string
+          format: password
+          example: secret123
+    AuthResponse:
+      type: object
+      required: [token, userId, name, email]
+      properties:
+        token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        userId:
+          type: integer
+          format: int64
+          example: 1
+        name:
+          type: string
+          example: Joe Soap
+        email:
+          type: string
+          format: email
+          example: joe@soap.com
+    User:
+      type: object
+      required: [id, name, email]
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 3232
+        name:
+          type: string
+          example: Joe Soap
+        email:
+          type: string
+          format: email
+          example: joe@soap.com
+    UserCreate:
+      type: object
+      required: [name, email]
+      properties:
+        name:
+          type: string
+          example: Joe Soap
+        email:
+          type: string
+          format: email
+          example: joe@soap.com
+    UserUpdate:
+      type: object
+      description: Fields to update; send only what you want to change
+      properties:
+        name:
+          type: string
+          example: Joe Soap
+        email:
+          type: string
+          format: email
+          example: joe@soap.com
+        heightCm:
+          type: number
+          format: double
+          nullable: true
+          example: 175.5
+        weightKg:
+          type: number
+          format: double
+          nullable: true
+          example: 70.0
+        bodyFatPct:
+          type: number
+          format: double
+          nullable: true
+          example: 15.5
+        gender:
+          type: string
+          nullable: true
+          example: Male
+        dateOfBirth:
+          type: string
+          format: date-time
+          nullable: true
+          example: "1990-01-01T00:00:00"
+    Error:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 400
+        message:
+          type: string
+          example: Validation error
+    Activity:
+      type: object
+      required: [id, description, duration, calories, started, userId]
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        userId:
+          type: integer
+          format: int64
+          example: 1
+        description:
+          type: string
+          example: Running
+        duration:
+          type: number
+          format: double
+          example: 30.0
+        calories:
+          type: integer
+          example: 300
+        started:
+          type: string
+          format: date-time
+          example: "2024-01-01T10:00:00"
+        activityType:
+          type: string
+          nullable: true
+          example: Running
+        distanceKm:
+          type: number
+          format: double
+          nullable: true
+          example: 5.2
+        paceMinPerKm:
+          type: number
+          format: double
+          nullable: true
+          example: 5.77
+        elevationGainM:
+          type: integer
+          nullable: true
+          example: 45
+        averageHeartRate:
+          type: integer
+          nullable: true
+          example: 145
+        maxHeartRate:
+          type: integer
+          nullable: true
+          example: 165
+        perceivedEffort:
+          type: integer
+          nullable: true
+          example: 7
+        weatherCondition:
+          type: string
+          nullable: true
+          example: Clear
+        temperatureC:
+          type: number
+          format: double
+          nullable: true
+          example: 15.5
+        location:
+          type: string
+          nullable: true
+          example: Central Park
+        routeData:
+          type: string
+          nullable: true
+          description: JSON data containing route information
+        splits:
+          type: string
+          nullable: true
+          description: JSON data containing split times
+        tags:
+          type: string
+          nullable: true
+          description: JSON array of tags/labels for the activity
+        notes:
+          type: string
+          nullable: true
+          example: Felt great
+        createdAt:
+          type: string
+          format: date-time
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+          nullable: true
+    ActivityCreate:
+      type: object
+      required: [description, duration, calories, started, userId]
+      properties:
+        description:
+          type: string
+          example: Running
+        duration:
+          type: number
+          format: double
+          example: 30.0
+        calories:
+          type: integer
+          example: 300
+        started:
+          type: string
+          format: date-time
+          example: "2024-01-01T10:00:00"
+        userId:
+          type: integer
+          format: int64
+          example: 1
+        activityType:
+          type: string
+          nullable: true
+          example: Running
+        distanceKm:
+          type: number
+          format: double
+          nullable: true
+          example: 5.2
+        paceMinPerKm:
+          type: number
+          format: double
+          nullable: true
+          example: 5.77
+        elevationGainM:
+          type: integer
+          nullable: true
+          example: 45
+        averageHeartRate:
+          type: integer
+          nullable: true
+          example: 145
+        maxHeartRate:
+          type: integer
+          nullable: true
+          example: 165
+        perceivedEffort:
+          type: integer
+          nullable: true
+          example: 7
+        weatherCondition:
+          type: string
+          nullable: true
+          example: Clear
+        temperatureC:
+          type: number
+          format: double
+          nullable: true
+          example: 15.5
+        location:
+          type: string
+          nullable: true
+          example: Central Park
+        routeData:
+          type: string
+          nullable: true
+          description: JSON data containing route information
+        splits:
+          type: string
+          nullable: true
+          description: JSON data containing split times
+        tags:
+          type: string
+          nullable: true
+          description: JSON array of tags/labels for the activity
+        notes:
+          type: string
+          nullable: true
+          example: Felt great
+    ActivityUpdate:
+      type: object
+      description: Fields to update; send only what you want to change
+      properties:
+        description:
+          type: string
+          example: Updated Running
+        duration:
+          type: number
+          format: double
+          example: 35.0
+        calories:
+          type: integer
+          example: 350
+        started:
+          type: string
+          format: date-time
+          example: "2024-01-01T10:00:00"
+        userId:
+          type: integer
+          format: int64
+          example: 1
+        activityType:
+          type: string
+          nullable: true
+          example: Running
+        distanceKm:
+          type: number
+          format: double
+          nullable: true
+          example: 5.5
+        paceMinPerKm:
+          type: number
+          format: double
+          nullable: true
+          example: 6.0
+        elevationGainM:
+          type: integer
+          nullable: true
+          example: 50
+        averageHeartRate:
+          type: integer
+          nullable: true
+          example: 150
+        maxHeartRate:
+          type: integer
+          nullable: true
+          example: 170
+        perceivedEffort:
+          type: integer
+          nullable: true
+          example: 8
+        weatherCondition:
+          type: string
+          nullable: true
+          example: Cloudy
+        temperatureC:
+          type: number
+          format: double
+          nullable: true
+          example: 12.0
+        location:
+          type: string
+          nullable: true
+          example: Updated Park
+        routeData:
+          type: string
+          nullable: true
+          description: JSON data containing route information
+        splits:
+          type: string
+          nullable: true
+          description: JSON data containing split times
+        tags:
+          type: string
+          nullable: true
+          description: JSON array of tags/labels for the activity
+        notes:
+          type: string
+          nullable: true
+          example: Updated notes
+    ActivityStats:
+      type: object
+      description: Aggregated activity statistics for a user
+      properties:
+        totalActivity:
+          type: integer
+          description: Total number of activities
+          example: 25
+        totalDistance:
+          type: number
+          format: double
+          description: Total distance in kilometers
+          example: 150.5
+        totalDuration:
+          type: number
+          format: double
+          description: Total duration in minutes
+          example: 1200.0
+        avgPace:
+          type: number
+          format: double
+          description: Average pace in minutes per kilometer
+          example: 5.3
+        totalCalories:
+          type: integer
+          description: Total calories burned
+          example: 8500
+        avgHeartRate:
+          type: number
+          format: double
+          description: Average heart rate across all activities
+          example: 142.5
+    ActivityTimelineItem:
+      type: object
+      description: Activity count for a specific date
+      required: [date, totalActivities]
+      properties:
+        date:
+          type: string
+          format: date
+          description: Date in yyyy-MM-dd format
+          example: "2024-01-01"
+        totalActivities:
+          type: integer
+          description: Number of activities on this date
+          example: 2
+    Plan:
+      type: object
+      required: [id, userId, name, status]
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        userId:
+          type: integer
+          format: int64
+          example: 42
+        name:
+          type: string
+          example: Marathon Training Plan
+        description:
+          type: string
+          nullable: true
+          example: 16-week marathon preparation program
+        startDate:
+          type: string
+          format: date
+          nullable: true
+          example: "2024-01-01"
+        endDate:
+          type: string
+          format: date
+          nullable: true
+          example: "2024-04-30"
+        minDistanceKm:
+          type: number
+          format: double
+          nullable: true
+          example: 42.195
+        minDurationMin:
+          type: number
+          format: double
+          nullable: true
+          example: 240
+        minCalories:
+          type: number
+          format: double
+          nullable: true
+          example: 3000
+        minActivityCount:
+          type: integer
+          nullable: true
+          example: 3
+        status:
+          type: string
+          example: ACTIVE
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdBy:
+          type: integer
+          nullable: true
+          example: 1
+        createdAt:
+          type: string
+          format: date-time
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+          nullable: true
+        assignTo:
+          type: string
+          nullable: true
+          example: ""
+    PlanDtoResp:
+      type: object
+      required: [id, userId, name, status]
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        userId:
+          type: integer
+          format: int64
+          example: 42
+        name:
+          type: string
+          example: Marathon Training Plan
+        description:
+          type: string
+          nullable: true
+          example: 16-week marathon preparation program
+        startDate:
+          type: string
+          format: date-time
+          nullable: true
+          example: "2024-01-01T00:00:00"
+        endDate:
+          type: string
+          format: date-time
+          nullable: true
+          example: "2024-04-30T00:00:00"
+        minDistanceKm:
+          type: number
+          format: double
+          nullable: true
+          example: 42.195
+        minDurationMin:
+          type: number
+          format: double
+          nullable: true
+          example: 240
+        minCalories:
+          type: number
+          format: double
+          nullable: true
+          example: 3000
+        minActivityCount:
+          type: integer
+          nullable: true
+          example: 3
+        status:
+          type: string
+          example: ACTIVE
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdBy:
+          type: integer
+          nullable: true
+          example: 1
+        createdAt:
+          type: string
+          format: date-time
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdByEmail:
+          type: string
+          format: email
+          nullable: true
+          example: creator@example.com
+    PlanCreate:
+      type: object
+      required: [name, status]
+      properties:
+        name:
+          type: string
+          example: Marathon Training Plan
+        description:
+          type: string
+          nullable: true
+        startDate:
+          type: string
+          format: date
+          nullable: true
+        endDate:
+          type: string
+          format: date
+          nullable: true
+        minDistanceKm:
+          type: number
+          format: double
+          nullable: true
+        minDurationMin:
+          type: number
+          format: double
+          nullable: true
+        minCalories:
+          type: number
+          format: double
+          nullable: true
+        minActivityCount:
+          type: integer
+          nullable: true
+        status:
+          type: string
+          example: ACTIVE
+        createdBy:
+          type: integer
+          nullable: true
+        assignTo:
+          type: string
+          nullable: true
+    Campaign:
+      type: object
+      required: [id, campaignName, startDate, endDate]
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        campaignName:
+          type: string
+          example: Summer Steps Challenge
+        description:
+          type: string
+          nullable: true
+        startDate:
+          type: string
+          format: date
+          example: "2024-06-01"
+        endDate:
+          type: string
+          format: date
+          example: "2024-08-31"
+        status:
+          type: string
+          example: ACTIVE
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        createdBy:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+          nullable: true
+    CampaignCreate:
+      type: object
+      required: [campaignName, startDate, endDate]
+      properties:
+        campaignName:
+          type: string
+          example: Summer Steps Challenge
+        description:
+          type: string
+          nullable: true
+        startDate:
+          type: string
+          format: date
+          example: "2024-06-01"
+        endDate:
+          type: string
+          format: date
+          example: "2024-08-31"
+        status:
+          type: string
+          example: ACTIVE
+    CampaignLeaderboard:
+      type: object
+      required: [rank, userId, userName, totalActivities]
+      properties:
+        rank:
+          type: integer
+          example: 1
+        userId:
+          type: integer
+          example: 42
+        userName:
+          type: string
+          example: Joe Soap
+        userEmail:
+          type: string
+          format: email
+          example: joe@soap.com
+        totalActivities:
+          type: integer
+          example: 25

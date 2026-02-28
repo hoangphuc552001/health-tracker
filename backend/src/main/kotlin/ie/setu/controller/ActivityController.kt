@@ -1,0 +1,202 @@
+package ie.setu.controller
+
+import ie.setu.domain.Activity
+import ie.setu.exception.ActivityNotFoundException
+import ie.setu.exception.UserNotFoundException
+import ie.setu.repository.ActivityDAO
+import ie.setu.repository.PlanDAO
+import ie.setu.repository.UserDAO
+import ie.setu.utils.jsonToObject
+import io.javalin.http.Context
+
+/**
+ * Activity controller
+ *
+ * @constructor Create empty Activity controller
+ */
+object ActivityController {
+
+    private val activityDAO = ActivityDAO()
+    private val userDao = UserDAO()
+    private val planDAO = PlanDAO()
+
+
+    /**
+     * Retrieves all activities for a specific user.
+     *
+     * @param ctx Javalin context containing the HTTP request and response
+     * The user ID should be provided as a path parameter: `{user-id}`
+     * @throws UserNotFoundException if the user with the specified ID is not found
+     * @return Returns an empty list if no activities are found for the user
+     */
+    fun getActivitiesByUserId(ctx: Context) {
+        val user = userDao.findById(ctx.pathParam("user-id").toInt())
+        if (user != null) {
+            val activities = activityDAO.findByUserId(ctx.pathParam("user-id").toInt())
+            ctx.status(200)
+            ctx.json(activities)
+        } else {
+            throw UserNotFoundException("User with id ${ctx.pathParam("user-id")} not found")
+        }
+    }
+
+
+    /**
+     * Deletes a specific activity for a specific user.
+     *
+     * @param ctx Javalin context containing the HTTP request and response
+     * The user ID should be provided as a path parameter: `{user-id}`
+     * Expected query parameter: `activityId` - the ID of the activity to delete
+     * @throws UserNotFoundException if the user with the specified ID is not found
+     * @throws ActivityNotFoundException if the activity is not found or doesn't belong to the user
+     */
+    fun deleteActivityByUserId(ctx: Context) {
+        val userId = ctx.pathParam("user-id").toInt()
+        val activityIdParam = ctx.queryParam("activityId")
+        var activityId: Int
+        if (activityIdParam != null) {
+            activityId = activityIdParam.toInt()
+        } else {
+            throw IllegalArgumentException("activityId query parameter is required")
+        }
+        val user = userDao.findById(userId)
+        if (user != null) {
+            val existingActivity = activityDAO.findByActivityId(activityId)
+            if (existingActivity != null && existingActivity.userId == userId) {
+                val deletedCount = activityDAO.deleteByActivityId(activityId)
+                if (deletedCount > 0) {
+                    ctx.status(204)
+                } else {
+                    throw ActivityNotFoundException("Failed to delete activity with id $activityId")
+                }
+            } else {
+                throw ActivityNotFoundException("Activity with id $activityId not found for user $userId")
+            }
+        } else {
+            throw UserNotFoundException("User with id $userId not found")
+        }
+    }
+
+
+    /**
+     * Creates a new activity for a specific user.
+     *
+     * The activity data should be provided in the request body as JSON.
+     * The userId from the path parameter will be used.
+     * Returns the created activity with the generated ID and HTTP status 201.
+     *
+     * @param ctx Javalin context containing the HTTP request and response
+     * The user ID should be provided as a path parameter: `{user-id}`
+     * @throws UserNotFoundException if the user with the specified ID is not found
+     */
+    fun addActivityByUserId(ctx: Context) {
+        val userId = ctx.pathParam("user-id").toInt()
+        val user = userDao.findById(userId)
+        if (user != null) {
+            val activity = jsonToObject<Activity>(ctx.body())
+            val activityWithUserId = activity.copy(userId = userId)
+            val activityId = activityDAO.save(activityWithUserId)
+            if (activityId != null) {
+                val savedActivity = activityWithUserId.copy(id = activityId)
+                val activePlans = planDAO.getPlansByUserIdAndStatus(userId, "ACTIVE")
+                for (plan in activePlans) {
+                    if (plan.startDate != null && plan.endDate != null && plan.startDate <= savedActivity.started &&
+                        plan.endDate >= savedActivity.started) {
+                        planDAO.updatePlanStatus(plan.id, "COMPLETED")
+                    }
+                }
+                ctx.status(201)
+                ctx.json(savedActivity)
+            } else {
+                throw ActivityNotFoundException("Failed to create activity for user with id $userId")
+            }
+        } else {
+            throw UserNotFoundException("User with id $userId not found")
+        }
+    }
+
+    /**
+     * Updates an existing activity for a specific user.
+     *
+     * The updated activity data should be provided in the request body as JSON.
+     * Returns the updated activity and HTTP status 200 on successful update.
+     *
+     * @param ctx Javalin context containing the HTTP request and response
+     * The user ID should be provided as a path parameter: `{user-id}`
+     * Expected query parameter: `activityId` - the ID of the activity to update
+     * @throws UserNotFoundException if the user with the specified ID is not found
+     * @throws ActivityNotFoundException if the activity is not found or doesn't belong to the user
+     */
+    fun updateActivityByUserId(ctx: Context) {
+        val userId = ctx.pathParam("user-id").toInt()
+        val activityId = ctx.queryParam("activityId")?.toInt()
+            ?: throw IllegalArgumentException("activityId query parameter is required")
+
+        val user = userDao.findById(userId)
+        if (user != null) {
+            val existingActivity = activityDAO.findByActivityId(activityId)
+            if (existingActivity != null && existingActivity.userId == userId) {
+                val activityUpdates = jsonToObject<Activity>(ctx.body())
+                val activityWithUserId = activityUpdates.copy(userId = userId)
+                val updatedCount = activityDAO.updateByActivityId(activityId, activityWithUserId)
+                if (updatedCount > 0) {
+                    val updatedActivity = activityDAO.findByActivityId(activityId)
+                    if (updatedActivity != null) {
+                        ctx.status(200)
+                    }
+                } else {
+                    throw ActivityNotFoundException("Failed to update activity with id $activityId")
+                }
+            } else {
+                throw ActivityNotFoundException("Activity with id $activityId not found for user $userId")
+            }
+        } else {
+            throw UserNotFoundException("User with id $userId not found")
+        }
+    }
+
+    /**
+     * Retrieves activity statistics for a specific user.
+     *
+     * @param ctx Javalin context containing the HTTP request and response
+     * The user ID should be provided as a path parameter: `{user-id}`
+     * @throws UserNotFoundException if the user with the specified ID is not found
+     * @return Returns activity statistics such as total activities, total duration, and total calories
+     */
+    fun getActivityStatsByUserId(ctx: Context) {
+        val userId = ctx.pathParam("user-id").toInt()
+        val user = userDao.findById(userId)
+        if (user != null) {
+            val stats = activityDAO.getStatsByUser(userId)
+            ctx.status(200)
+            ctx.json(stats)
+        } else {
+            throw UserNotFoundException("User with id $userId not found")
+        }
+    }
+
+    /**
+     * Retrieves activity timeline for a specific user within a date range.
+     *
+     * @param ctx Javalin context containing the HTTP request and response
+     * The user ID should be provided as a path parameter: `{user-id}`
+     * Expected query parameters: `startDate` and `endDate` in ISO format (e.g., "2024-01-01")
+     * @throws UserNotFoundException if the user with the specified ID is not found
+     * @return Returns a list of activity timeline data within the specified date range
+     */
+    fun getActivityTimelineByUserId(ctx: Context) {
+        val userId = ctx.pathParam("user-id").toInt()
+        val user = userDao.findById(userId)
+        if (user != null) {
+            val startDate = ctx.queryParam("startDate")
+                ?: throw IllegalArgumentException("startDate query parameter is required")
+            val endDate = ctx.queryParam("endDate")
+                ?: throw IllegalArgumentException("endDate query parameter is required")
+            val timeline = activityDAO.getActivityTimelineByUserId(userId, startDate, endDate)
+            ctx.status(200)
+            ctx.json(timeline)
+        } else {
+            throw UserNotFoundException("User with id $userId not found")
+        }
+    }
+}

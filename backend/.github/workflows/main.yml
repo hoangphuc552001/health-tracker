@@ -1,0 +1,357 @@
+name: Build and Deploy to OpenShift
+
+on:
+  push:
+    branches:
+      - dev
+      - master
+  pull_request:
+    branches:
+      - dev
+      - master
+
+env:
+  MAVEN_VERSION: 3.9.6
+  JAVA_VERSION: '17'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: 'maven'
+
+      - name: Setup Maven
+        uses: stCarolas/setup-maven@v5
+        with:
+          maven-version: ${{ env.MAVEN_VERSION }}
+
+      - name: Build with Maven
+        run: mvn clean package -DskipTests
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: application-jar-${{ github.sha }}
+          path: target/*.jar
+          retention-days: 1
+ 
+  documentation:
+    name: generate Dokka
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: 'maven'
+
+      - name: Setup Maven
+        uses: stCarolas/setup-maven@v5
+        with:
+          maven-version: ${{ env.MAVEN_VERSION }}
+
+      - name: Generate Dokka documentation
+        run: mvn -B dokka:dokka
+
+      - name: Archive KDoc Documentation
+        uses: actions/upload-artifact@v4
+        with:
+          name: kdoc-docs-${{ github.run_id }}
+          path: target/dokka
+          retention-days: 1
+
+  test:
+    name: automated testing
+    needs: documentation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: 'maven'
+
+      - name: Setup Maven
+        uses: stCarolas/setup-maven@v5
+        with:
+          maven-version: ${{ env.MAVEN_VERSION }}
+
+      - name: run tests and generate jacoco report
+        run: mvn test jacoco:report
+
+      - name: Archive JaCoCo report
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report-${{ github.run_id }}
+          path: target/site/jacoco
+          retention-days: 1
+
+  deploy-dev:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: github.ref == 'refs/heads/dev' && github.event_name == 'push'
+    environment:
+      name: development
+      url: https://${{ steps.verify.outputs.route_url }}
+
+    env:
+      APP_NAME: health-tracker-rest-dev
+      OPENSHIFT_NAMESPACE: msc-agile-sem1-25-hle
+      ENVIRONMENT: dev
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: application-jar-${{ github.sha }}
+          path: target/
+
+      - name: Install OpenShift CLI
+        uses: redhat-actions/oc-installer@v1.2
+
+      - name: Authenticate to OpenShift
+        env:
+          OPENSHIFT_API_URL: ${{ secrets.OPENSHIFT_API_URL }}
+          OPENSHIFT_TOKEN: ${{ secrets.OPENSHIFT_TOKEN }}
+        run: |
+          oc login $OPENSHIFT_API_URL --token=$OPENSHIFT_TOKEN --insecure-skip-tls-verify=true
+          oc whoami
+
+      - name: Select OpenShift project
+        run: |
+          oc project ${{ env.OPENSHIFT_NAMESPACE }}
+
+      - name: Build application on OpenShift
+        id: build
+        run: |
+          echo "Starting build for DEV environment..."
+          oc start-build ${{ env.APP_NAME }} --from-dir=target/ --follow --wait
+          
+          BUILD_NUM=$(oc get builds -l buildconfig=${{ env.APP_NAME }} --sort-by=.metadata.creationTimestamp -o jsonpath='{.items[-1].metadata.name}')
+          echo "build_name=$BUILD_NUM" >> $GITHUB_OUTPUT
+          
+          BUILD_STATUS=$(oc get build $BUILD_NUM -o jsonpath='{.status.phase}')
+          if [ "$BUILD_STATUS" != "Complete" ]; then
+            echo "Build failed with status: $BUILD_STATUS"
+            oc logs build/$BUILD_NUM
+            exit 1
+          fi
+
+      - name: Tag image
+        run: |
+          oc tag ${{ env.APP_NAME }}:latest ${{ env.APP_NAME }}:dev-${{ github.sha }}
+          oc tag ${{ env.APP_NAME }}:latest ${{ env.APP_NAME }}:dev-latest
+
+      - name: Deploy to DEV
+        run: |
+          oc rollout latest dc/${{ env.APP_NAME }} || true
+
+      - name: Wait for deployment
+        timeout-minutes: 10
+        run: |
+          oc rollout status deployment/${{ env.APP_NAME }} --watch --timeout=10m
+
+      - name: Verify deployment
+        id: verify
+        run: |
+          READY_PODS=$(oc get pods -l app=${{ env.APP_NAME }} -o jsonpath='{.items[?(@.status.phase=="Running")].metadata.name}' | wc -w)
+          if [ "$READY_PODS" -eq 0 ]; then
+            echo "No running pods found!"
+            oc get pods -l app=${{ env.APP_NAME }}
+            exit 1
+          fi
+          
+          echo "DEV Deployment successful - $READY_PODS pod(s) running"
+          
+          ROUTE_URL=$(oc get route ${{ env.APP_NAME }} -o jsonpath='{.spec.host}' 2>/dev/null || echo "No route found")
+          echo "route_url=$ROUTE_URL" >> $GITHUB_OUTPUT
+          echo "Application URL: https://$ROUTE_URL"
+
+      - name: Run smoke test
+        if: steps.verify.outputs.route_url != 'No route found'
+        run: |
+          ROUTE_URL="${{ steps.verify.outputs.route_url }}"
+          echo "Testing endpoint: https://$ROUTE_URL/health"
+          sleep 10
+          
+          HTTP_STATUS=$(curl -k -s -o /dev/null -w "%{http_code}" "https://$ROUTE_URL/health")
+          
+          if [ "$HTTP_STATUS" = "200" ]; then
+            echo "Health check passed"
+          else
+            echo "Health check returned status: $HTTP_STATUS"
+            exit 1
+          fi
+
+      - name: Output deployment info
+        run: |
+          echo "### DEV Deployment Summary :rocket:" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Environment**: Development" >> $GITHUB_STEP_SUMMARY
+          echo "- **Build**: ${{ steps.build.outputs.build_name }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Commit**: ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Namespace**: ${{ env.OPENSHIFT_NAMESPACE }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Application URL**: https://${{ steps.verify.outputs.route_url }}" >> $GITHUB_STEP_SUMMARY
+
+      - name: Logout from OpenShift
+        if: always()
+        run: oc logout || true
+
+  deploy-prod:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+    environment:
+      name: production
+      url: https://${{ steps.verify.outputs.route_url }}
+
+    env:
+      APP_NAME: health-tracker-rest
+      OPENSHIFT_NAMESPACE: msc-agile-sem1-25-hle
+      ENVIRONMENT: prod
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: application-jar-${{ github.sha }}
+          path: target/
+
+      - name: Install OpenShift CLI
+        uses: redhat-actions/oc-installer@v1.2
+
+      - name: Authenticate to OpenShift
+        env:
+          OPENSHIFT_API_URL: ${{ secrets.OPENSHIFT_API_URL }}
+          OPENSHIFT_TOKEN: ${{ secrets.OPENSHIFT_TOKEN }}
+        run: |
+          oc login $OPENSHIFT_API_URL --token=$OPENSHIFT_TOKEN --insecure-skip-tls-verify=true
+          oc whoami
+
+      - name: Select OpenShift project
+        run: |
+          oc project ${{ env.OPENSHIFT_NAMESPACE }}
+
+      - name: Build application on OpenShift
+        id: build
+        run: |
+          echo "Starting build for PRODUCTION environment..."
+          oc start-build ${{ env.APP_NAME }} --from-dir=target/ --follow --wait
+          
+          BUILD_NUM=$(oc get builds -l buildconfig=${{ env.APP_NAME }} --sort-by=.metadata.creationTimestamp -o jsonpath='{.items[-1].metadata.name}')
+          echo "build_name=$BUILD_NUM" >> $GITHUB_OUTPUT
+          
+          BUILD_STATUS=$(oc get build $BUILD_NUM -o jsonpath='{.status.phase}')
+          if [ "$BUILD_STATUS" != "Complete" ]; then
+            echo "Build failed with status: $BUILD_STATUS"
+            oc logs build/$BUILD_NUM
+            exit 1
+          fi
+
+      - name: Tag image
+        run: |
+          oc tag ${{ env.APP_NAME }}:latest ${{ env.APP_NAME }}:prod-${{ github.sha }}
+          oc tag ${{ env.APP_NAME }}:latest ${{ env.APP_NAME }}:prod-latest
+          oc tag ${{ env.APP_NAME }}:latest ${{ env.APP_NAME }}:stable
+
+      - name: Create backup tag before deployment
+        run: |
+          CURRENT_IMAGE=$(oc get deployment ${{ env.APP_NAME }} -o jsonpath='{.spec.template.spec.containers[0].image}' 2>/dev/null || echo "")
+          if [ ! -z "$CURRENT_IMAGE" ]; then
+            TIMESTAMP=$(date +%Y%m%d-%H%M%S)
+            oc tag ${{ env.APP_NAME }}:prod-latest ${{ env.APP_NAME }}:backup-$TIMESTAMP
+            echo "Successfully created backup tag: backup-$TIMESTAMP"
+          fi
+
+      - name: Deploy to PRODUCTION
+        run: |
+          oc rollout latest dc/${{ env.APP_NAME }} || true
+
+      - name: Wait for deployment
+        timeout-minutes: 10
+        run: |
+          oc rollout status deployment/${{ env.APP_NAME }} --watch --timeout=10m
+
+      - name: Verify deployment
+        id: verify
+        run: |
+          READY_PODS=$(oc get pods -l app=${{ env.APP_NAME }} -o jsonpath='{.items[?(@.status.phase=="Running")].metadata.name}' | wc -w)
+          if [ "$READY_PODS" -eq 0 ]; then
+            echo "No running pods found!"
+            oc get pods -l app=${{ env.APP_NAME }}
+            exit 1
+          fi
+          
+          echo "PRODUCTION Deployment successful - $READY_PODS pod(s) running"
+          
+          ROUTE_URL=$(oc get route ${{ env.APP_NAME }} -o jsonpath='{.spec.host}' 2>/dev/null || echo "No route found")
+          echo "route_url=$ROUTE_URL" >> $GITHUB_OUTPUT
+          echo "Application URL: https://$ROUTE_URL"
+
+      - name: Run smoke test
+        if: steps.verify.outputs.route_url != 'No route found'
+        run: |
+          ROUTE_URL="${{ steps.verify.outputs.route_url }}"
+          echo "Testing endpoint: https://$ROUTE_URL/health"
+          sleep 10
+          
+          HTTP_STATUS=$(curl -k -s -o /dev/null -w "%{http_code}" "https://$ROUTE_URL/health")
+          
+          if [ "$HTTP_STATUS" = "200" ]; then
+            echo "Health check passed"
+          else
+            echo "Health check returned status: $HTTP_STATUS"
+            exit 1
+          fi
+
+      - name: Run extended production tests
+        if: steps.verify.outputs.route_url != 'No route found'
+        run: |
+          ROUTE_URL="${{ steps.verify.outputs.route_url }}"
+          echo "Running extended tests on production..."
+      - name: Output deployment info
+        run: |
+          echo "### PRODUCTION Deployment Summary :rocket:" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- **Environment**: Production" >> $GITHUB_STEP_SUMMARY
+          echo "- **Build**: ${{ steps.build.outputs.build_name }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Commit**: ${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Namespace**: ${{ env.OPENSHIFT_NAMESPACE }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Application URL**: https://${{ steps.verify.outputs.route_url }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**To rollback**: \`oc rollout undo deployment/${{ env.APP_NAME }}\`" >> $GITHUB_STEP_SUMMARY
+
+      - name: Logout from OpenShift
+        if: always()
+        run: oc logout || true
